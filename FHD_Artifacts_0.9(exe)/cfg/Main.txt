@@ -1,0 +1,1431 @@
+BV ^{
+    OnLoad ^{
+        FHDAS_INIT_0818 ^{
+            001=dword scanOwner=Player();
+            002=if(!scanOwner) exit;
+            003=int scanInfo=ShipFindCustomShipInfoByType(scanOwner,'FHDAS_Service125');
+            004=if(scanInfo<0 && ArtefactTypeInUse(scanOwner,'FHDAllScan')<=0) exit;
+            005=if(scanInfo<0) { ShipAddCustomShipInfo(scanOwner,'FHDAS_Service125','NoShow'); scanInfo=ShipFindCustomShipInfoByType(scanOwner,'FHDAS_Service125'); }
+            006=ShipCustomShipInfoTextData(scanOwner,scanInfo,3,'');
+            007=if(InterfaceState('Ship','FHDAS_LockedScanner')>=0) InterfaceState('Ship','FHDAS_LockedScanner',-1);
+            008=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAS_Service125',scanOwner);
+        }
+        FHD_Artefactov_INIT_0813 ^{
+            001=dword arfOwner=Player();
+            002=if(!arfOwner) exit;
+            003=if(ShipFindCustomShipInfoByType(arfOwner,'FHDAF_Manager0813')<0) ShipAddCustomShipInfo(arfOwner,'FHDAF_Manager0813','NoShow');
+            004=int arfState=ShipFindCustomShipInfoByType(arfOwner,'FHDAF_Manager0813');
+            005=ShipCustomShipInfoData(arfOwner,arfState,3,0);
+            006=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAF_Manager0813',arfOwner);
+        }
+        FHD_Artifacts_HYPERCACHE_LOAD_INIT ^{
+            001=if(Player()) {
+            002=dword s=ShipStar(Player());
+            003=if(s) {
+            004=str here=StarName(s);
+            005=int i=0;
+            006=while(i<ShipArts(Player())) {
+            007=dword a=ShipArts(Player(),i);
+            008=if(a && ItemIsInUse(a) && !ItemIsBroken(a) && EquipmentImageName(a)=='FHDHyperCache' && CustomArtTextData(a,1)=='') CustomArtTextData(a,1,here);
+            009=i=i+1;
+            010=}
+            011=}
+            012=}
+        }
+        FHD_Artifacts_INIT_086 ^{
+            001=dword bootOwner=Player();
+            002=if(!bootOwner) exit;
+            003=int bootOld=ShipFindCustomShipInfoByType(bootOwner,'FHDOR_Manager083');
+            004=if(bootOld>=0) ShipCustomShipInfoData(bootOwner,bootOld,1,0);
+            005=if(ShipFindCustomShipInfoByType(bootOwner,'FHDOR_Manager086')<0) ShipAddCustomShipInfo(bootOwner,'FHDOR_Manager086','NoShow');
+            006=int bootInfo=ShipFindCustomShipInfoByType(bootOwner,'FHDOR_Manager086');
+            007=ShipCustomShipInfoData(bootOwner,bootInfo,1,0);
+            008=int bootIndex=0;
+            009=while(bootIndex<ShipArts(bootOwner)) {
+            010=dword bootArt=ShipArts(bootOwner,bootIndex);
+            011=if(bootArt && (EquipmentImageName(bootArt)=='FHDOverloadReactor' || EquipmentImageName(bootArt)=='FHDKamikaze')) CreateActCodeEvent(t_OnNonStandartEqChange,bootArt,bootOwner);
+            012=bootIndex=bootIndex+1;
+            013=}
+            014=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDOR_Manager086',bootOwner);
+            015=if(ShipFindCustomShipInfoByType(bootOwner,'FHDDM_Charm086')<0) ShipAddCustomShipInfo(bootOwner,'FHDDM_Charm086','NoShow');
+            016=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDDM_Charm086',bootOwner);
+        }
+        FHD_MicroExtractor_INIT_0825 ^{
+            001=dword meOwner=Player();
+            002=if(!meOwner) exit;
+            003=if(ShipFindCustomShipInfoByType(meOwner,'FHDME_Manager0825')<0) ShipAddCustomShipInfo(meOwner,'FHDME_Manager0825','NoShow');
+            004=int meInfo=ShipFindCustomShipInfoByType(meOwner,'FHDME_Manager0825');
+            005=ShipCustomShipInfoData(meOwner,meInfo,1,0);
+            006=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',meOwner);
+        }
+        FHD_Computer_NATIVE_INIT_0811 ^{
+            001=unknown computerInit=ImportedFunction('FHDComputerNative','FHDComputer_Init');
+            002=int computerStatus=computerInit();
+            003=if(computerStatus!=0) MessageBox('Вычислитель: подходящая структура движка не найдена или расширение не смогло включиться. Код: '+computerStatus+'. Остальные артефакты не затронуты.');
+        }
+    }
+    OnStart ^{
+        FHDAS_INIT_0818 ^{
+            001=dword scanOwner=Player();
+            002=if(!scanOwner) exit;
+            003=int scanInfo=ShipFindCustomShipInfoByType(scanOwner,'FHDAS_Service125');
+            004=if(scanInfo<0 && ArtefactTypeInUse(scanOwner,'FHDAllScan')<=0) exit;
+            005=if(scanInfo<0) { ShipAddCustomShipInfo(scanOwner,'FHDAS_Service125','NoShow'); scanInfo=ShipFindCustomShipInfoByType(scanOwner,'FHDAS_Service125'); }
+            006=ShipCustomShipInfoTextData(scanOwner,scanInfo,3,'');
+            007=if(InterfaceState('Ship','FHDAS_LockedScanner')>=0) InterfaceState('Ship','FHDAS_LockedScanner',-1);
+            008=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAS_Service125',scanOwner);
+        }
+        FHD_Artefactov_INIT_0813 ^{
+            001=dword arfOwner=Player();
+            002=if(!arfOwner) exit;
+            003=if(ShipFindCustomShipInfoByType(arfOwner,'FHDAF_Manager0813')<0) ShipAddCustomShipInfo(arfOwner,'FHDAF_Manager0813','NoShow');
+            004=int arfState=ShipFindCustomShipInfoByType(arfOwner,'FHDAF_Manager0813');
+            005=ShipCustomShipInfoData(arfOwner,arfState,3,0);
+            006=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAF_Manager0813',arfOwner);
+        }
+        FHD_Artifacts_INIT_086 ^{
+            001=dword bootOwner=Player();
+            002=if(!bootOwner) exit;
+            003=int bootOld=ShipFindCustomShipInfoByType(bootOwner,'FHDOR_Manager083');
+            004=if(bootOld>=0) ShipCustomShipInfoData(bootOwner,bootOld,1,0);
+            005=if(ShipFindCustomShipInfoByType(bootOwner,'FHDOR_Manager086')<0) ShipAddCustomShipInfo(bootOwner,'FHDOR_Manager086','NoShow');
+            006=int bootInfo=ShipFindCustomShipInfoByType(bootOwner,'FHDOR_Manager086');
+            007=ShipCustomShipInfoData(bootOwner,bootInfo,1,0);
+            008=int bootIndex=0;
+            009=while(bootIndex<ShipArts(bootOwner)) {
+            010=dword bootArt=ShipArts(bootOwner,bootIndex);
+            011=if(bootArt && (EquipmentImageName(bootArt)=='FHDOverloadReactor' || EquipmentImageName(bootArt)=='FHDKamikaze')) CreateActCodeEvent(t_OnNonStandartEqChange,bootArt,bootOwner);
+            012=bootIndex=bootIndex+1;
+            013=}
+            014=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDOR_Manager086',bootOwner);
+            015=if(ShipFindCustomShipInfoByType(bootOwner,'FHDDM_Charm086')<0) ShipAddCustomShipInfo(bootOwner,'FHDDM_Charm086','NoShow');
+            016=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDDM_Charm086',bootOwner);
+        }
+        FHD_MicroExtractor_INIT_0825 ^{
+            001=dword meOwner=Player();
+            002=if(!meOwner) exit;
+            003=if(ShipFindCustomShipInfoByType(meOwner,'FHDME_Manager0825')<0) ShipAddCustomShipInfo(meOwner,'FHDME_Manager0825','NoShow');
+            004=int meInfo=ShipFindCustomShipInfoByType(meOwner,'FHDME_Manager0825');
+            005=ShipCustomShipInfoData(meOwner,meInfo,1,0);
+            006=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',meOwner);
+        }
+        FHD_Computer_NATIVE_INIT_0811 ^{
+            001=unknown computerInit=ImportedFunction('FHDComputerNative','FHDComputer_Init');
+            002=int computerStatus=computerInit();
+            003=if(computerStatus!=0) MessageBox('Вычислитель: подходящая структура движка не найдена или расширение не смогло включиться. Код: '+computerStatus+'. Остальные артефакты не затронуты.');
+        }
+    }
+}
+Data ^{
+    SE ^{
+        Effect ^{
+            FHDTimeStone ^{
+                GAI=Bm.Effect.FHDTimeStone
+                PosZ=TeleportEffect
+            }
+        }
+    }
+    ScriptLibs ^{
+        FHDComputerNative ^{
+            FHDComputer_Init=int,FHDComputer_Init
+            Path=Mods\FHD_MODS\FHD_Artifacts\Native\FHDComputer.FHDPlugin.dll
+        }
+    }
+}
+ML ^{
+    GoodsShop ^{
+        Panel ^{
+            Panel ^{
+            }
+            Panel ^{
+            }
+            Panel ^{
+            }
+            Panel ^{
+            }
+            Panel ^{
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName0');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,0);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,0,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,0);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsBuyPrice(oCurP,0);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,0);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName1');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,1);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,1,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,1);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsBuyPrice(oCurP,1);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,1);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName5');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,5);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,5,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,5);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsBuyPrice(oCurP,5);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,5);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName4');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,4);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,4,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,4);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsBuyPrice(oCurP,4);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,4);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName3');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,3);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,3,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,3);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsBuyPrice(oCurP,3);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,3);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName2');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,2);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,2,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,2);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsBuyPrice(oCurP,2);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,2);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName6');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,6);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,6,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,6);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsBuyPrice(oCurP,6);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,6);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName7');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,7);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,7,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,7);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsBuyPrice(oCurP,7);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,7);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName0');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,0);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,0,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,0);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsSellPrice(oCurP,0);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,0);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName1');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,1);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,1,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,1);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsSellPrice(oCurP,1);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,1);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName5');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,5);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,5,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,5);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsSellPrice(oCurP,5);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,5);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName4');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,4);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,4,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,4);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsSellPrice(oCurP,4);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,4);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName3');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,3);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,3,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,3);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsSellPrice(oCurP,3);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,3);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName2');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,2);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,2,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,2);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsSellPrice(oCurP,2);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,2);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName6');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,6);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,6,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,6);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsSellPrice(oCurP,6);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,6);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+                GraphButton ^{
+                    OnMouseRightClick ^{
+                        001=dword oRanger=Player();
+                        002=if(!oRanger) exit;
+                        003=if(ArtefactTypeInUse(oRanger,'FHDTradeOracle')<=0) exit;
+                        004=dword oSys=ShipStar(oRanger);
+                        005=if(!oSys) exit;
+                        006=dword oCurP=GetShipPlanet(oRanger);
+                        007=str oGood=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName7');
+                        008=int oCount=StarPlanets(oSys);
+                        009=dword oBestP=0;
+                        010=int oBestSell=-1;
+                        011=dword oMinBuyP=0;
+                        012=int oMinBuy=999999999;
+                        013=int oMinQty=0;
+                        014=int oIdx=0;
+                        015=while(oIdx<oCount) {
+                        016=dword oPlan=StarPlanets(oSys,oIdx);
+                        017=if(oPlan) {
+                        018=int oOwn=PlanetOwner(oPlan);
+                        019=if(oOwn!=None && oOwn!=Kling && PlanetCustomFaction(oPlan)=='' && PlanetPopulation(oPlan)>0 && GetRelationPlanet(oPlan,oRanger)>=10) {
+                        020=if(oCurP && oPlan!=oCurP) {
+                        021=int oPrice=GoodsSellPrice(oPlan,7);
+                        022=if(oPrice>oBestSell) { oBestSell=oPrice; oBestP=oPlan; }
+                        023=}
+                        024=int oQty=GoodsAdd(oPlan,7,0);
+                        025=if(oQty>0) {
+                        026=int oBp=GoodsBuyPrice(oPlan,7);
+                        027=if(oBp>0 && oBp<oMinBuy) { oMinBuy=oBp; oMinBuyP=oPlan; oMinQty=oQty; }
+                        028=}
+                        029=}
+                        030=}
+                        031=oIdx=oIdx+1;
+                        032=}
+                        033=if(oCurP && oBestP) {
+                        034=int oBase=GoodsSellPrice(oCurP,7);
+                        035=int oDiff=oBestSell-oBase;
+                        036=if(oDiff>0) {
+                        037=str oPriceS=oBestSell;
+                        038=str oDiffS=oDiff;
+                        039=str oMsg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopProfit'),'GOOD',oGood,'STAR',StarName(oSys),'PLANET',PlanetName(oBestP),'PRICE',oPriceS);
+                        040=oMsg=Format(oMsg,'DIFF',oDiffS);
+                        041=MessageBox(oMsg);
+                        042=exit;
+                        043=}
+                        044=}
+                        045=if(oMinBuyP) {
+                        046=dword oMaxSellP=0;
+                        047=int oMaxSell=-1;
+                        048=int oIdx2=0;
+                        049=while(oIdx2<oCount) {
+                        050=dword oPlan2=StarPlanets(oSys,oIdx2);
+                        051=if(oPlan2 && oPlan2!=oMinBuyP) {
+                        052=int oOwn2=PlanetOwner(oPlan2);
+                        053=if(oOwn2!=None && oOwn2!=Kling && PlanetCustomFaction(oPlan2)=='' && PlanetPopulation(oPlan2)>0 && GetRelationPlanet(oPlan2,oRanger)>=10) {
+                        054=int oSp2=GoodsSellPrice(oPlan2,7);
+                        055=if(oSp2>oMaxSell) { oMaxSell=oSp2; oMaxSellP=oPlan2; }
+                        056=}
+                        057=}
+                        058=oIdx2=oIdx2+1;
+                        059=}
+                        060=if(oMaxSellP && oMaxSell>oMinBuy) {
+                        061=int oDiff2=oMaxSell-oMinBuy;
+                        062=str oBuyS=oMinBuy;
+                        063=str oSellS=oMaxSell;
+                        064=str oDiff2S=oDiff2;
+                        065=str oQtyS=oMinQty;
+                        066=str oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommend';
+                        067=if(!oCurP) oKey='Artefacts.CustomArtefacts.FHDTradeOracle.ShopRecommendStation';
+                        068=str oMsg2=Format(CT(oKey),'GOOD',oGood,'STAR',StarName(oSys),'FROM',PlanetName(oMinBuyP),'QTY',oQtyS);
+                        069=oMsg2=Format(oMsg2,'BUY',oBuyS,'TO',PlanetName(oMaxSellP),'SELL',oSellS,'DIFF',oDiff2S);
+                        070=MessageBox(oMsg2);
+                        071=exit;
+                        072=}
+                        073=}
+                        074=MessageBox(Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.ShopNoProfit'),'GOOD',oGood,'STAR',StarName(oSys)));
+                    }
+                }
+            }
+        }
+    }
+    StarMap ^{
+        Panel ^{
+            Panel ^{
+                Panel ^{
+                }
+                Panel ^{
+                    GraphButton ^{
+                    }
+                    GraphButton ^{
+                    }
+                    GraphButton ^{
+                        Kind=Normal
+                        OnPressCode ^{
+                            001=dword player=Player();
+                            002=if(!player) exit;
+                            003=if(ArtefactTypeInUse(player,'FHDAllScan')==0) exit;
+                            004=dword art=0;
+                            005=int i=0;
+                            006=while(i<ShipArts(player)) {
+                            007=dword candidate=ShipArts(player,i);
+                            008=if(candidate && ItemIsInUse(candidate) && !ItemIsBroken(candidate) && EquipmentImageName(candidate)=='FHDAllScan') {art=candidate;}
+                            009=i=i+1;
+                            010=}
+                            011=if(!art) exit;
+                            012=int radius=ShipRadarRange(player);
+                            013=if(radius<=0) exit;
+                            014=StarMapCustomSelectionMode(art,radius,'ScanFull','ScanSmall','','Цель вне дальности радара','Невозможно просканировать объект',0,140,225);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

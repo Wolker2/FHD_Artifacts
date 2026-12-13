@@ -1,0 +1,2849 @@
+Artefacts ^{
+    CustomArtefacts ^{
+        FHDAllScan ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=48000
+            Name=Всесканер
+            OnActCode ^{
+                001=dword player=Player();
+                002=dword art=CurItem();
+                003=if(!player || !art) exit;
+                004=if(ScriptItemActionType(t_OnScanPossibility)) {
+                005=if(ArtefactTypeInUse(player,'FHDAllScan')>0) ScriptItemActParam(1);
+                006=exit;
+                007=}
+                008=int owned=0;
+                009=int i=0;
+                010=while(i<ShipArts(player)) { if(ShipArts(player,i)==art) owned=1; i=i+1; }
+                011=if(!owned) exit;
+                012=int installed=ItemIsInUse(art);
+                013=if(ItemIsBroken(art)) { installed=0; ending=1; }
+                014=int ending=0;
+                015=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) { installed=0; ending=1; }
+                016=int changed=0;
+                017=int applied=CustomArtData(art,1);
+                018=int upgraded=CustomArtData(art,3);
+                019=if(applied==1 && upgraded==0) { ShipSpecialBonuses(player,14,ShipSpecialBonuses(player,14)+1); changed=1; }
+                020=if(CustomArtData(art,2)==1) { ShipSpecialBonuses(player,5,ShipSpecialBonuses(player,5)-125); CustomArtData(art,2,0); changed=1; }
+                021=CustomArtData(art,3,1);
+                022=if(installed && applied==0) { ShipSpecialBonuses(player,4,ShipSpecialBonuses(player,4)-1500); CustomArtData(art,1,1); changed=1; }
+                023=if(!installed && applied==1) { ShipSpecialBonuses(player,4,ShipSpecialBonuses(player,4)+1500); CustomArtData(art,1,0); changed=1; }
+                024=if(changed) ShipCalcParam(player);
+                025=if(ShipFindCustomShipInfoByType(player,'FHDAS_Service125')<0) ShipAddCustomShipInfo(player,'FHDAS_Service125','NoShow');
+                026=if(ending) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAS_Service125',player,art,0,-778);
+                027=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAS_Service125',player);
+            }
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnItemDestroy,t_OnScanPossibility
+            OnUseCode ^{
+                001=dword fhdUseArt=CurItem();
+                002=if(fhdUseArt && ItemIsBroken(fhdUseArt)) { MessageBox('Артефакт сломан и требует ремонта на научной или пиратской базе.'); exit; }
+                003=dword player=Player();
+                004=dword art=CurItem();
+                005=if(!player || !art) exit;
+                006=if(!ItemIsInUse(art)) { MessageBox('Всесканер: установите артефакт в ячейку.'); exit; }
+                007=if(!ShipInNormalSpace(player)) { MessageBox('Всесканер: выйдите в космос.'); exit; }
+                008=dword system=ShipStar(player);
+                009=if(!system) exit;
+                010=int radius=ShipRadarRange(player);
+                011=if(radius<=0) { MessageBox('Всесканер: дальности радара недостаточно.'); exit; }
+                012=unknown labels=newarray(1);
+                013=unknown targets=newarray(1);
+                014=int count=0;
+                015=int i=0;
+                016=while(i<StarShips(system)) {
+                017=dword target=StarShips(system,i);
+                018=if(target && target!=player) {
+                019=int kind=ShipTypeN(target);
+                020=if(kind>=t_RC && kind<=t_UB && Dist(player,target)<=radius) {
+                021=str label='Космическое сооружение';
+                022=if(kind==t_RC) label='Центр рейнджеров';
+                023=else if(kind==t_PB) label='Пиратская база';
+                024=else if(kind==t_WB) label='Военная база';
+                025=else if(kind==t_SB) label='Научная станция';
+                026=else if(kind==t_BK) label='Бизнес-центр';
+                027=else if(kind==t_MC) label='Медицинская база';
+                028=else if(kind==t_CB) label='База доминаторов';
+                029=if(count==0) { labels[0]=label; targets[0]=target; }
+                030=else { ArrayAdd(labels,label); ArrayAdd(targets,target); }
+                031=count=count+1;
+                032=}
+                033=}
+                034=i=i+1;
+                035=}
+                036=if(count==0) { MessageBox('Всесканер: в пределах радара нет станций и сооружений.'); exit; }
+                037=int selected=ListBox('Всесканер — станции и сооружения',labels);
+                038=if(selected<0 || selected>=count) exit;
+                039=if(!ItemIsInUse(art) || !ShipInNormalSpace(player) || ShipStar(player)!=system) exit;
+                040=dword chosen=targets[selected];
+                041=int present=0;
+                042=i=0;
+                043=while(i<StarShips(system)) { if(StarShips(system,i)==chosen) present=1; i=i+1; }
+                044=if(!present) exit;
+                045=int selectedType=ShipTypeN(chosen);
+                046=if(selectedType<t_RC || selectedType>t_UB) exit;
+                047=if(Dist(player,chosen)>ShipRadarRange(player)) exit;
+                048=FormChange('Scaner',chosen);
+                049=if(fhdUseArt && !ItemIsBroken(fhdUseArt)) {
+                050=int fhdWearRace=ItemOwner(fhdUseArt);
+                051=int fhdWearCh=24;
+                052=if(fhdWearRace==0) fhdWearCh=40;
+                053=else if(fhdWearRace==1) fhdWearCh=32;
+                054=else if(fhdWearRace==3) fhdWearCh=18;
+                055=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=12;
+                056=int fhdWearTech=ShipSkill(Player(),2);
+                057=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                058=if(fhdWearCh<2) fhdWearCh=2;
+                059=if(Rnd(1,100)<=fhdWearCh) {
+                060=int fhdNewDur=ItemDurability(fhdUseArt)-1;
+                061=if(fhdNewDur<0) fhdNewDur=0;
+                062=ItemDurability(fhdUseArt,fhdNewDur);
+                063=if(ItemIsBroken(fhdUseArt)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDAllScan.BrokenInUse'));
+                064=}
+                065=}
+            }
+            Size=5
+            Text=Универсальный сканирующий комплекс автоматически позволяет сканировать корабли независимо от их защиты штатной кнопкой сканирования на звёздной карте. Закрывает ячейку обычного сканера и уменьшает дальность радара на 1500 млн км; после снятия эффекты отключаются.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Вражеское попадание повредило сканирующую матрицу <color=255,240,100>Всесканера</color>. Требуется ремонт на научной или пиратской базе.
+            BrokenInUse=Сенсорные контуры <color=255,240,100>Всесканера</color> износились от длительной работы. Требуется ремонт.
+        }
+        FHDArmorConverter ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=52000
+            Name=Броневой преобразователь
+            OnActCode ^{
+                001=dword ownerCheckArt=CurItem();
+                002=dword ownerCheckPlayer=Player();
+                003=if(!ownerCheckArt || !ownerCheckPlayer) exit;
+                004=if(ScriptItemActShip() && ScriptItemActShip()!=ownerCheckPlayer) exit;
+                005=int ownerCheckFound=0;
+                006=int ownerCheckIndex=0;
+                007=while(ownerCheckIndex<ShipArts(ownerCheckPlayer)) {
+                008=if(ShipArts(ownerCheckPlayer,ownerCheckIndex)==ownerCheckArt) ownerCheckFound=1;
+                009=ownerCheckIndex=ownerCheckIndex+1;
+                010=}
+                011=if(!ownerCheckFound) exit;
+                012=
+                013=dword artifact=CurItem();
+                014=dword ranger=Player();
+                015=if(!artifact || !ranger) exit;
+                016=if(ScriptItemActionType(t_OnTakingDamage)) {
+                017=if(artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
+                018=if(artifact && !ItemIsBroken(artifact)) {
+                019=int fhdWearRace=ItemOwner(artifact);
+                020=int fhdWearCh=15;
+                021=if(fhdWearRace==0) fhdWearCh=25;
+                022=else if(fhdWearRace==1) fhdWearCh=20;
+                023=else if(fhdWearRace==3) fhdWearCh=11;
+                024=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=8;
+                025=int fhdWearTech=ShipSkill(ranger,2);
+                026=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                027=if(fhdWearCh<2) fhdWearCh=2;
+                028=if(Rnd(1,100)<=fhdWearCh) {
+                029=int fhdNewDur=ItemDurability(artifact)-1;
+                030=if(fhdNewDur<0) fhdNewDur=0;
+                031=ItemDurability(artifact,fhdNewDur);
+                032=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDArmorConverter.BrokenInUse'));
+                033=}
+                034=}
+                035=}
+                036=exit;
+                037=}
+                038=int enabled=ItemIsInUse(artifact);
+                039=if(ItemIsBroken(artifact)) enabled=0;
+                040=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) enabled=0;
+                041=dword targetHull=ShipEqInSlot(ranger,t_Hull);
+                042=int savedHull=CustomArtData(artifact,1);
+                043=int savedIncrease=CustomArtData(artifact,2);
+                044=int savedMassBonus=CustomArtData(artifact,3);
+                045=int recalculated=0;
+                046=int mustRestore=0;
+                047=if(savedHull!=0) {
+                048=if(!enabled || !targetHull) mustRestore=1;
+                049=if(targetHull) { if(Id(targetHull)!=savedHull) mustRestore=1; }
+                050=}
+                051=if(mustRestore) {
+                052=dword priorHull=IdToItem(savedHull);
+                053=int safeOldHull=0;
+                054=if(priorHull) { if(ItemType(priorHull)==t_Hull) safeOldHull=1; }
+                055=if(safeOldHull && savedIncrease>0) {
+                056=int priorMax=ItemSize(priorHull);
+                057=int restoredMax=priorMax-savedIncrease;
+                058=if(restoredMax<1) restoredMax=1;
+                059=int priorHealth=HullHP(priorHull);
+                060=ItemSize(priorHull,restoredMax);
+                061=if(priorHealth>0 && priorMax>0) {
+                062=int restoredHP=(priorHealth*restoredMax)/priorMax;
+                063=if(restoredHP<1) restoredHP=1;
+                064=if(restoredHP>restoredMax) restoredHP=restoredMax;
+                065=HullHP(priorHull,restoredHP);
+                066=}
+                067=}
+                068=if(savedMassBonus!=0) ShipSpecialBonuses(ranger,28,ShipSpecialBonuses(ranger,28)-savedMassBonus);
+                069=CustomArtData(artifact,1,0);
+                070=CustomArtData(artifact,2,0);
+                071=CustomArtData(artifact,3,0);
+                072=recalculated=1;
+                073=}
+                074=if(enabled && targetHull && CustomArtData(artifact,1)==0) {
+                075=if(recalculated) ShipCalcParam(ranger);
+                076=int initialMass=ShipStatistic(ranger,12);
+                077=int initialMax=ItemSize(targetHull);
+                078=int addMax=(initialMax*40+50)/100;
+                079=if(addMax<1) addMax=1;
+                080=int initialHealth=HullHP(targetHull);
+                081=ItemSize(targetHull,initialMax+addMax);
+                082=if(initialHealth>0 && initialMax>0) {
+                083=int expandedHP=(initialHealth*(initialMax+addMax))/initialMax;
+                084=if(expandedHP<1) expandedHP=1;
+                085=if(expandedHP>initialMax+addMax) expandedHP=initialMax+addMax;
+                086=HullHP(targetHull,expandedHP);
+                087=}
+                088=ShipCalcParam(ranger);
+                089=int expandedMass=ShipStatistic(ranger,12);
+                090=int baseBonus=ShipSpecialBonuses(ranger,28);
+                091=int intendedMass=(initialMass*160+50)/100;
+                092=int massCorrection=0;
+                093=if(expandedMass>0) massCorrection=((100+baseBonus)*(intendedMass-expandedMass))/expandedMass;
+                094=if(massCorrection!=0) ShipSpecialBonuses(ranger,28,baseBonus+massCorrection);
+                095=CustomArtData(artifact,1,Id(targetHull));
+                096=CustomArtData(artifact,2,addMax);
+                097=CustomArtData(artifact,3,massCorrection);
+                098=recalculated=1;
+                099=}
+                100=if(recalculated) ShipCalcParam(ranger);
+            }
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnStep,t_OnReEnteringForm,t_OnItemDestroy,t_OnTakingDamage
+            Size=7
+            Text=Изменяет молекулярную решётку обшивки корабля, повышая её стойкость. Увеличивает прочность корпуса на 40%, но утяжеляет корабль на 60%.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Боевое повреждение нарушило целостность поля <color=255,240,100>Броневого преобразователя</color>. Артефакт отключён до ремонта.
+            BrokenInUse=Силовые катушки <color=255,240,100>Броневого преобразователя</color> исчерпали ресурс. Требуется ремонт.
+        }
+        FHDArtefactov ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=95000
+            Name=Артефакторий
+            OnActCode ^{
+                001=dword fhdArfArt=CurItem();
+                002=dword fhdArfShip=Player();
+                003=if(!fhdArfArt || !fhdArfShip) exit;
+                004=if(ScriptItemActShip() && ScriptItemActShip()!=fhdArfShip) exit;
+                005=if(ScriptItemActionType(t_OnStep) && fhdArfArt && ItemIsInUse(fhdArfArt) && !ItemIsBroken(fhdArfArt)) {
+                006=dword fhdJwStar=ShipStar(fhdArfShip);
+                007=if(fhdJwStar) {
+                008=str fhdJwCur=StarName(fhdJwStar);
+                009=str fhdJwPrev=CustomArtTextData(fhdArfArt,2);
+                010=if(fhdJwPrev=='') CustomArtTextData(fhdArfArt,2,fhdJwCur);
+                011=else if(fhdJwPrev!=fhdJwCur) {
+                012=CustomArtTextData(fhdArfArt,2,fhdJwCur);
+                013=if(fhdArfArt && !ItemIsBroken(fhdArfArt)) {
+                014=int fhdWearRace=ItemOwner(fhdArfArt);
+                015=int fhdWearCh=21;
+                016=if(fhdWearRace==0) fhdWearCh=35;
+                017=else if(fhdWearRace==1) fhdWearCh=28;
+                018=else if(fhdWearRace==3) fhdWearCh=15;
+                019=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=10;
+                020=int fhdWearTech=ShipSkill(fhdArfShip,2);
+                021=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                022=if(fhdWearCh<2) fhdWearCh=2;
+                023=if(Rnd(1,100)<=fhdWearCh) {
+                024=int fhdNewDur=ItemDurability(fhdArfArt)-1;
+                025=if(fhdNewDur<0) fhdNewDur=0;
+                026=ItemDurability(fhdArfArt,fhdNewDur);
+                027=if(ItemIsBroken(fhdArfArt)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDArtefactov.BrokenInUse'));
+                028=}
+                029=}
+                030=}
+                031=}
+                032=}
+                033=if(ScriptItemActionType(t_OnStep)) {
+                034=if(ItemIsBroken(fhdArfArt)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAF_Manager0813',fhdArfShip);
+                035=exit;
+                036=}
+                037=if(ScriptItemActionType(t_OnItemEquip) && ItemIsBroken(fhdArfArt)) exit;
+                038=dword ranger=Player();
+                039=dword artifact=CurItem();
+                040=if(!ranger || !artifact) exit;
+                041=if(ScriptItemActShip() && ScriptItemActShip()!=ranger) exit;
+                042=int owned=0;
+                043=int artIndex=0;
+                044=while(artIndex<ShipArts(ranger)) { if(ShipArts(ranger,artIndex)==artifact) owned=1; artIndex=artIndex+1; }
+                045=if(!owned && !ScriptItemActionType(t_OnItemEquip)) exit;
+                046=if(ShipFindCustomShipInfoByType(ranger,'FHDAF_Manager0813')<0) ShipAddCustomShipInfo(ranger,'FHDAF_Manager0813','NoShow');
+                047=if(ScriptItemActionType(t_OnItemEquip) && CustomArtData(artifact,2)!=821) {
+                048=
+                049=int choiceState=ShipFindCustomShipInfoByType(ranger,'FHDAF_Manager0813');
+                050=if(choiceState<0) { ShipAddCustomShipInfo(ranger,'FHDAF_Manager0813','NoShow'); choiceState=ShipFindCustomShipInfoByType(ranger,'FHDAF_Manager0813'); }
+                051=if(CustomArtData(artifact,3)==821) exit;
+                052=CustomArtData(artifact,3,821);
+                053=CustomArtData(artifact,1,0);
+                054=int currentArtBonus=ShipSpecialBonuses(ranger,19);
+                055=int currentWeaponBonus=ShipSpecialBonuses(ranger,18);
+                056=ShipSpecialBonuses(ranger,19,currentArtBonus-ShipCustomShipInfoData(ranger,choiceState,1));
+                057=ShipSpecialBonuses(ranger,18,currentWeaponBonus+ShipCustomShipInfoData(ranger,choiceState,2));
+                058=int available=ShipSlots(ranger,1);
+                059=int alreadyOpen=ShipSlots(ranger,2);
+                060=ShipSpecialBonuses(ranger,19,currentArtBonus);
+                061=ShipSpecialBonuses(ranger,18,currentWeaponBonus);
+                062=
+                063=int slotLimit=4;
+                064=unknown slotConfig=newarray(1);
+                065=int slotEntries=CT('Artefacts.NumericValues',slotConfig);
+                066=int slotIndex=0;
+                067=while(slotIndex<slotEntries) {
+                068=if(GetVariableName(slotConfig[slotIndex])=='MaxSlots') slotLimit=slotConfig[slotIndex];
+                069=slotIndex=slotIndex+1;
+                070=}
+                071=if(slotLimit<4) slotLimit=4;
+                072=if(slotLimit>32) slotLimit=32;
+                073=
+                074=unknown options=newarray(2);
+                075=int closedCount=slotLimit-alreadyOpen;
+                076=if(closedCount<0) closedCount=0;
+                077=int openFour=4;
+                078=if(openFour>closedCount) openFour=closedCount;
+                079=int openEight=8;
+                080=if(openEight>closedCount) openEight=closedCount;
+                081=options[0]='Режим 4: открыть '+openFour+' яч.; закрыть 1 оруд.; защита корпуса -'+(4-openFour)+', ГЗП -'+(4-openFour);
+                082=options[1]='Режим 8: открыть '+openEight+' яч.; закрыть 2 оруд.; защита корпуса -'+(8-openEight)+', ГЗП -'+(8-openEight);
+                083=int choice=ListBox('Артефакторий — выберите режим',options);
+                084=CustomArtData(artifact,3,0);
+                085=if(choice>=0 && choice<2) {
+                086=int required=choice+1;
+                087=if(available<required) MessageBox('Артефакторий: для этого режима недостаточно оружейных ячеек.');
+                088=else { CustomArtData(artifact,1,required); CustomArtData(artifact,2,821); }
+                089=}
+                090=
+                091=}
+                092=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAF_Manager0813',ranger,artifact,0,-813);
+                093=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAF_Manager0813',ranger);
+            }
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnItemDestroy,t_OnPlayerChangeHull,t_OnStep
+            OnUseCode ^{
+                001=dword fhdUseArt=CurItem();
+                002=if(fhdUseArt && ItemIsBroken(fhdUseArt)) { MessageBox('Артефакт сломан и требует ремонта на научной или пиратской базе.'); exit; }
+                003=dword ranger=Player();
+                004=dword artifact=CurItem();
+                005=if(!ranger || !artifact) exit;
+                006=if(ScriptItemActShip() && ScriptItemActShip()!=ranger) exit;
+                007=int owned=0;
+                008=int artIndex=0;
+                009=while(artIndex<ShipArts(ranger)) { if(ShipArts(ranger,artIndex)==artifact) owned=1; artIndex=artIndex+1; }
+                010=if(!owned) exit;
+                011=if(!ItemIsInUse(artifact)) { MessageBox('Артефакторий: сначала установите артефакт в ячейку.'); exit; }
+                012=
+                013=int choiceState=ShipFindCustomShipInfoByType(ranger,'FHDAF_Manager0813');
+                014=if(choiceState<0) { ShipAddCustomShipInfo(ranger,'FHDAF_Manager0813','NoShow'); choiceState=ShipFindCustomShipInfoByType(ranger,'FHDAF_Manager0813'); }
+                015=if(CustomArtData(artifact,3)==821) exit;
+                016=CustomArtData(artifact,3,821);
+                017=int currentArtBonus=ShipSpecialBonuses(ranger,19);
+                018=int currentWeaponBonus=ShipSpecialBonuses(ranger,18);
+                019=ShipSpecialBonuses(ranger,19,currentArtBonus-ShipCustomShipInfoData(ranger,choiceState,1));
+                020=ShipSpecialBonuses(ranger,18,currentWeaponBonus+ShipCustomShipInfoData(ranger,choiceState,2));
+                021=int available=ShipSlots(ranger,1);
+                022=int alreadyOpen=ShipSlots(ranger,2);
+                023=ShipSpecialBonuses(ranger,19,currentArtBonus);
+                024=ShipSpecialBonuses(ranger,18,currentWeaponBonus);
+                025=
+                026=int slotLimit=4;
+                027=unknown slotConfig=newarray(1);
+                028=int slotEntries=CT('Artefacts.NumericValues',slotConfig);
+                029=int slotIndex=0;
+                030=while(slotIndex<slotEntries) {
+                031=if(GetVariableName(slotConfig[slotIndex])=='MaxSlots') slotLimit=slotConfig[slotIndex];
+                032=slotIndex=slotIndex+1;
+                033=}
+                034=if(slotLimit<4) slotLimit=4;
+                035=if(slotLimit>32) slotLimit=32;
+                036=
+                037=unknown options=newarray(2);
+                038=int closedCount=slotLimit-alreadyOpen;
+                039=if(closedCount<0) closedCount=0;
+                040=int openFour=4;
+                041=if(openFour>closedCount) openFour=closedCount;
+                042=int openEight=8;
+                043=if(openEight>closedCount) openEight=closedCount;
+                044=options[0]='Режим 4: открыть '+openFour+' яч.; закрыть 1 оруд.; защита корпуса -'+(4-openFour)+', ГЗП -'+(4-openFour);
+                045=options[1]='Режим 8: открыть '+openEight+' яч.; закрыть 2 оруд.; защита корпуса -'+(8-openEight)+', ГЗП -'+(8-openEight);
+                046=int choice=ListBox('Артефакторий — выберите режим',options);
+                047=CustomArtData(artifact,3,0);
+                048=if(choice>=0 && choice<2) {
+                049=int required=choice+1;
+                050=if(available<required) MessageBox('Артефакторий: для этого режима недостаточно оружейных ячеек.');
+                051=else { CustomArtData(artifact,1,required); CustomArtData(artifact,2,821); }
+                052=}
+                053=
+                054=CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAF_Manager0813',ranger);
+            }
+            Size=5
+            Text=Экспериментальный пространственный преобразователь расширяет отсеки для артефактов за счёт оружейных креплений. При установке позволяет выбрать два режима: открыть 4 дополнительные ячейки для артефакта или 8. Но есть нюанс!<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Удар по корпусу вывел из строя слотовые шины <color=255,240,100>Артефактория</color>. Требуется ремонт.
+            BrokenInUse=Коммутационные узлы <color=255,240,100>Артефактория</color> износились и отключились. Требуется ремонт.
+        }
+        FHDComputer ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=62000
+            Name=Вычислитель
+            Size=3
+            Text=Исследования вычислительных процессов доминаторов позволили учёным создать прибор автоматического управления огнём. Пока «Вычислитель» установлен, орудия можно нацеливать на противника за пределами дальности стрельбы. Каждое орудие открывает огонь, когда назначенная цель входит в его радиус действия, и прекращает стрельбу, если она выходит из него.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Попадание вызвало сбой квантовых регистров <color=255,240,100>Вычислителя</color>. Требуется ремонт.
+            BrokenInUse=Вычислительный блок <color=255,240,100>Вычислителя</color> исчерпал рабочий ресурс. Требуется ремонт.
+            OnActCodeTypes=t_OnWeaponShot
+            OnActCode ^{
+                001=dword fhdCompArt=CurItem();
+                002=dword fhdCompShip=Player();
+                003=if(!fhdCompArt || !fhdCompShip) exit;
+                004=if(ScriptItemActShip() && ScriptItemActShip()!=fhdCompShip) exit;
+                005=if(ScriptItemActionType(t_OnWeaponShot)) {
+                006=if(fhdCompArt && ItemIsInUse(fhdCompArt) && !ItemIsBroken(fhdCompArt)) {
+                007=if(fhdCompArt && !ItemIsBroken(fhdCompArt)) {
+                008=int fhdWearRace=ItemOwner(fhdCompArt);
+                009=int fhdWearCh=12;
+                010=if(fhdWearRace==0) fhdWearCh=20;
+                011=else if(fhdWearRace==1) fhdWearCh=16;
+                012=else if(fhdWearRace==3) fhdWearCh=9;
+                013=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=6;
+                014=int fhdWearTech=ShipSkill(fhdCompShip,2);
+                015=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                016=if(fhdWearCh<2) fhdWearCh=2;
+                017=if(Rnd(1,100)<=fhdWearCh) {
+                018=int fhdNewDur=ItemDurability(fhdCompArt)-1;
+                019=if(fhdNewDur<0) fhdNewDur=0;
+                020=ItemDurability(fhdCompArt,fhdNewDur);
+                021=if(ItemIsBroken(fhdCompArt)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDComputer.BrokenInUse'));
+                022=}
+                023=}
+                024=}
+                025=exit;
+                026=}
+            }
+        }
+        FHDCreator ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=150000
+            Name=Создатель
+            OnActCode ^{
+                001=dword ownerCheckArt=CurItem();
+                002=dword ownerCheckPlayer=Player();
+                003=if(!ownerCheckArt || !ownerCheckPlayer) exit;
+                004=if(ScriptItemActShip() && ScriptItemActShip()!=ownerCheckPlayer) exit;
+                005=int ownerCheckFound=0;
+                006=int ownerCheckIndex=0;
+                007=while(ownerCheckIndex<ShipArts(ownerCheckPlayer)) {
+                008=if(ShipArts(ownerCheckPlayer,ownerCheckIndex)==ownerCheckArt) ownerCheckFound=1;
+                009=ownerCheckIndex=ownerCheckIndex+1;
+                010=}
+                011=if(!ownerCheckFound) exit;
+                012=dword art=CurItem();
+                013=dword player=Player();
+                014=if(!art || !player) exit;
+                015=if(ScriptItemActionType(t_OnStep) && art && ItemIsInUse(art) && !ItemIsBroken(art)) {
+                016=dword fhdJwStar=ShipStar(player);
+                017=if(fhdJwStar) {
+                018=str fhdJwCur=StarName(fhdJwStar);
+                019=str fhdJwPrev=CustomArtTextData(art,2);
+                020=if(fhdJwPrev=='') CustomArtTextData(art,2,fhdJwCur);
+                021=else if(fhdJwPrev!=fhdJwCur) {
+                022=CustomArtTextData(art,2,fhdJwCur);
+                023=if(art && !ItemIsBroken(art)) {
+                024=int fhdWearRace=ItemOwner(art);
+                025=int fhdWearCh=18;
+                026=if(fhdWearRace==0) fhdWearCh=30;
+                027=else if(fhdWearRace==1) fhdWearCh=24;
+                028=else if(fhdWearRace==3) fhdWearCh=13;
+                029=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=9;
+                030=int fhdWearTech=ShipSkill(player,2);
+                031=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                032=if(fhdWearCh<2) fhdWearCh=2;
+                033=if(Rnd(1,100)<=fhdWearCh) {
+                034=int fhdNewDur=ItemDurability(art)-1;
+                035=if(fhdNewDur<0) fhdNewDur=0;
+                036=ItemDurability(art,fhdNewDur);
+                037=if(ItemIsBroken(art)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDCreator.BrokenInUse'));
+                038=}
+                039=}
+                040=}
+                041=}
+                042=}
+                043=int active=ItemIsInUse(art);
+                044=if(ItemIsBroken(art)) active=0;
+                045=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) active=0;
+                046=int applied=CustomArtData(art,3);
+                047=if(active && applied==0) {
+                048=int old=ShipSpecialBonuses(player,8);
+                049=ShipSpecialBonuses(player,8,old+5);
+                050=CustomArtData(art,3,1);
+                051=ShipCalcParam(player);
+                052=}
+                053=if(!active && applied==1) {
+                054=int current=ShipSpecialBonuses(player,8);
+                055=ShipSpecialBonuses(player,8,current-5);
+                056=CustomArtData(art,3,0);
+                057=ShipCalcParam(player);
+                058=}
+            }
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnStep,t_OnReEnteringForm,t_OnItemDestroy
+            OnUseCode ^{
+                001=dword fhdUseArt=CurItem();
+                002=if(fhdUseArt && ItemIsBroken(fhdUseArt)) { MessageBox('Артефакт сломан и требует ремонта на научной или пиратской базе.'); exit; }
+                003=dword art=CurItem();
+                004=dword player=Player();
+                005=if(!art || !player) exit;
+                006=dword dst=ShipStar(player);
+                007=if(!dst) { MessageBox('Создатель: используйте артефакт в звёздной системе.'); exit; }
+                008=int dstBases=0;
+                009=int ai=0;
+                010=while(ai<StarShips(dst)) {
+                011=dword dstShip=StarShips(dst,ai);
+                012=if(dstShip) { int dstType=ShipTypeN(dstShip); if(dstType>=t_RC && dstType<=t_UB) dstBases=dstBases+1; }
+                013=ai=ai+1;
+                014=}
+                015=if(dstBases>=4) { MessageBox('Создатель: в текущей системе уже четыре базы.'); exit; }
+                016=unknown typeLabels=newarray(8);
+                017=typeLabels[0]='Центр рейнджеров';
+                018=typeLabels[1]='Пиратская база';
+                019=typeLabels[2]='Военная база';
+                020=typeLabels[3]='Научная база';
+                021=typeLabels[4]='Бизнес-центр';
+                022=typeLabels[5]='Медицинская база';
+                023=typeLabels[6]='База доминаторов';
+                024=typeLabels[7]='Особая станция';
+                025=unknown typeIDs=newarray(8);
+                026=typeIDs[0]=t_RC;
+                027=typeIDs[1]=t_PB;
+                028=typeIDs[2]=t_WB;
+                029=typeIDs[3]=t_SB;
+                030=typeIDs[4]=t_BK;
+                031=typeIDs[5]=t_MC;
+                032=typeIDs[6]=t_CB;
+                033=typeIDs[7]=t_UB;
+                034=unknown availableLabels=newarray(1);
+                035=unknown availableIDs=newarray(1);
+                036=int typeCount=0;
+                037=int ti=0;
+                038=while(ti<8) {
+                039=int idWanted=typeIDs[ti];
+                040=int exists=0;
+                041=int g=0;
+                042=while(g<GalaxyStars() && exists==0) {
+                043=dword candidateStar=GalaxyStar(g);
+                044=if(candidateStar && candidateStar!=dst) {
+                045=if(SectorVisible(StarToCon(candidateStar))) {
+                046=int kk=0;
+                047=while(kk<StarShips(candidateStar)) {
+                048=dword station=StarShips(candidateStar,kk);
+                049=if(station) { if(ShipTypeN(station)==idWanted) { exists=1; break; } }
+                050=kk=kk+1;
+                051=}
+                052=}
+                053=}
+                054=g=g+1;
+                055=}
+                056=if(exists==1) {
+                057=if(typeCount==0) {availableLabels[0]=typeLabels[ti]; availableIDs[0]=idWanted;}
+                058=else {ArrayAdd(availableLabels,typeLabels[ti]); ArrayAdd(availableIDs,idWanted);}
+                059=typeCount=typeCount+1;
+                060=}
+                061=ti=ti+1;
+                062=}
+                063=if(typeCount==0) {MessageBox('Создатель: в известных системах нет доступных баз.'); exit;}
+                064=int selectedTypeIndex=ListBox('Создатель — сначала выберите ТИП базы',availableLabels);
+                065=if(selectedTypeIndex<0 || selectedTypeIndex>=typeCount) exit;
+                066=int selectedType=availableIDs[selectedTypeIndex];
+                067=unknown sourceNames=newarray(1);
+                068=unknown sourceStars=newarray(1);
+                069=unknown sourceBases=newarray(1);
+                070=int foundSystems=0;
+                071=int si=0;
+                072=while(si<GalaxyStars()) {
+                073=dword srcStar=GalaxyStar(si);
+                074=if(srcStar && srcStar!=dst) {
+                075=if(SectorVisible(StarToCon(srcStar))) {
+                076=int sj=0;
+                077=while(sj<StarShips(srcStar)) {
+                078=dword srcShip=StarShips(srcStar,sj);
+                079=if(srcShip) {
+                080=if(ShipTypeN(srcShip)==selectedType) {
+                081=if(foundSystems==0) {sourceNames[0]=StarName(srcStar);sourceStars[0]=srcStar;sourceBases[0]=srcShip;}
+                082=else {ArrayAdd(sourceNames,StarName(srcStar));ArrayAdd(sourceStars,srcStar);ArrayAdd(sourceBases,srcShip);}
+                083=foundSystems=foundSystems+1;
+                084=break;
+                085=}
+                086=}
+                087=sj=sj+1;
+                088=}
+                089=}
+                090=}
+                091=si=si+1;
+                092=}
+                093=if(foundSystems==0) {MessageBox('Создатель: станции выбранного типа не найдены.');exit;}
+                094=int selectedSystemIndex=ListBox('Создатель — выберите систему-источник',sourceNames);
+                095=if(selectedSystemIndex<0 || selectedSystemIndex>=foundSystems) exit;
+                096=dword src=sourceStars[selectedSystemIndex];
+                097=dword chosen=sourceBases[selectedSystemIndex];
+                098=if(!src || !chosen) exit;
+                099=if(ShipStar(chosen)!=src || ShipTypeN(chosen)!=selectedType) {MessageBox('Создатель: выбранная станция уже недоступна.'); exit;}
+                100=dstBases=0;
+                101=ai=0;
+                102=while(ai<StarShips(dst)) {
+                103=dstShip=StarShips(dst,ai);
+                104=if(dstShip) {if(ShipTypeN(dstShip)>=t_RC && ShipTypeN(dstShip)<=t_UB) dstBases=dstBases+1;}
+                105=ai=ai+1;
+                106=}
+                107=if(dstBases>=4) {MessageBox('Создатель: лимит 4 базы, перенос отменён.'); exit;}
+                108=int pCount=StarPlanets(dst);
+                109=int mapRadius=0;
+                110=if(pCount>0) {
+                111=dword mapLastPlanet=StarPlanets(dst,pCount-1);
+                112=if(mapLastPlanet) mapRadius=PlanetOrbitRadius(mapLastPlanet)+PlanetSize(mapLastPlanet)+800;
+                113=}
+                114=if(mapRadius<=1800) {MessageBox('Создатель: не удалось определить границы мини-карты этой системы. Перенос отменён.');exit;}
+                115=int coordinateLimit=mapRadius-400;
+                116=int pointFound=0;
+                117=int putX=0;
+                118=int putY=0;
+                119=int attempt=0;
+                120=while(attempt<200 && pointFound==0) {
+                121=int candidateX=Rnd(0,coordinateLimit*2)-coordinateLimit;
+                122=int candidateY=Rnd(0,coordinateLimit*2)-coordinateLimit;
+                123=float fx=candidateX;
+                124=float fy=candidateY;
+                125=float radialSquare=fx*fx+fy*fy;
+                126=float edge=coordinateLimit;
+                127=int allowed=1;
+                128=if(radialSquare>edge*edge) allowed=0;
+                129=if(radialSquare<1600000) allowed=0;
+                130=int pi=0;
+                131=while(pi<pCount && allowed==1) {
+                132=dword existingPlanet=StarPlanets(dst,pi);
+                133=if(existingPlanet) {
+                134=float pdx=CoordX(existingPlanet)-candidateX;
+                135=float pdy=CoordY(existingPlanet)-candidateY;
+                136=float clearance=PlanetSize(existingPlanet)+400;
+                137=if(pdx*pdx+pdy*pdy<clearance*clearance) allowed=0;
+                138=}
+                139=pi=pi+1;
+                140=}
+                141=int bi=0;
+                142=while(bi<StarShips(dst) && allowed==1) {
+                143=dword existingShip=StarShips(dst,bi);
+                144=if(existingShip) {
+                145=int shipTypeHere=ShipTypeN(existingShip);
+                146=if(shipTypeHere>=t_RC && shipTypeHere<=t_UB) {
+                147=float bdx=CoordX(existingShip)-candidateX;
+                148=float bdy=CoordY(existingShip)-candidateY;
+                149=if(bdx*bdx+bdy*bdy<1440000) allowed=0;
+                150=}
+                151=}
+                152=bi=bi+1;
+                153=}
+                154=if(allowed==1) {pointFound=1;putX=candidateX;putY=candidateY;}
+                155=attempt=attempt+1;
+                156=}
+                157=if(pointFound==0) {MessageBox('Создатель: на видимой мини-карте нет свободного места для базы. Артефакт сохранён.');exit;}
+                158=str confirm='Переместить «'+ShipName(chosen)+'» из системы '+StarName(src)+' в '+StarName(dst)+'? Создатель будет израсходован.';
+                159=if(!MessageBoxYesNo(confirm)) exit;
+                160=if(ShipStar(chosen)!=src || ShipTypeN(chosen)!=selectedType) exit;
+                161=TransferShip(chosen,dst);
+                162=if(ShipStar(chosen)!=dst) {MessageBox('Создатель: перенос не выполнен, артефакт сохранён.');exit;}
+                163=CoordX(chosen,putX);
+                164=CoordY(chosen,putY);
+                165=if(CustomArtData(art,3)==1) {
+                166=int existingBonus=ShipSpecialBonuses(player,8);
+                167=ShipSpecialBonuses(player,8,existingBonus-5);
+                168=CustomArtData(art,3,0);
+                169=ShipCalcParam(player);
+                170=}
+                171=dword spent=GetArtFromShip(player,art);
+                172=if(spent) FreeItem(spent);
+                173=MessageBox('Создатель: база перенесена. Артефакт израсходован.');
+                174=exit;
+            }
+            Size=9
+            Text=Устройство способно перенести существующую станцию из известной системы в текущую. Сначала выбирают тип базы, затем систему-источник. Перенесённая станция появляется в случайной свободной точке в пределах мини-карты звёздной системы, вдали от планет и существующих баз; всего допускается до четырёх баз. После успешного переноса устройство исчезает. Пока установлено в слот, усиливает защиту ГЗП на 5 процентных пунктов.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Вражеский огонь повредил матрицу синтеза <color=255,240,100>Создателя</color>. Требуется ремонт.
+            BrokenInUse=Энергетические контуры <color=255,240,100>Создателя</color> износились от нагрузок. Требуется ремонт.
+        }
+        FHDDarkContract ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=84000
+            Name=Тёмный контракт
+            NoWear=1
+            OnActCode ^{
+                001=dword contract=CurItem();
+                002=dword ranger=Player();
+                003=if(!contract || !ranger || !ItemIsInUse(contract)) exit;
+                004=if(ScriptItemActShip() && ScriptItemActShip()!=ranger) exit;
+                005=int eventType=ScriptItemActionType();
+                006=if(eventType==4) {
+                007=dword victim=ScriptItemActObject1();
+                008=if(!victim || victim==ranger) exit;
+                009=if(CustomArtData(contract,1)==0) {
+                010=CustomArtData(contract,1,1);
+                011=CustomArtData(contract,2,GetShipExpByType(ranger));
+                012=CustomArtData(contract,3,ShipFreeExp(ranger));
+                013=}
+                014=exit;
+                015=}
+                016=if(eventType==0 && CustomArtData(contract,1)==1) {
+                017=int before=CustomArtData(contract,2);
+                018=int after=GetShipExpByType(ranger);
+                019=int earned=after-before;
+                020=if(earned>0) ShipFreeExp(ranger,ShipFreeExp(ranger)+earned);
+                021=CustomArtData(contract,1,0);
+                022=CustomArtData(contract,2,0);
+                023=CustomArtData(contract,3,0);
+                024=}
+            }
+            OnActCodeTypes=t_OnDealingFatalDamage,t_OnStep
+            OnUseCode ^{
+                001=dword usedContract=CurItem();
+                002=dword contractPilot=Player();
+                003=if(!usedContract || !contractPilot || ScriptItemActShip()!=contractPilot) exit;
+                004=dword spentContract=GetArtFromShip(contractPilot,usedContract);
+                005=if(!spentContract) exit;
+                006=ShipFreeExp(contractPilot,ShipFreeExp(contractPilot)+3000);
+                007=FreeItem(spentContract);
+                008=MessageBox('Тёмный контракт исполнен: получено 3000 очков опыта. Артефакт исчез.');
+            }
+            Size=3
+            Text=Непонятный механизм связывает боевые данные корабля с опытом пилота. За каждого уничтоженного противника владелец получает вдвое больше опыта. При активации добавляет пилоту 3000 очков опыта и исчезает.<TextData3>
+        }
+        FHDDiplomaticMask ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=78000
+            Name=Дипломатическая маска
+            NoWear=1
+            OnActCode ^{
+                001=dword charmArt=CurItem();
+                002=dword charmOwner=Player();
+                003=if(!charmArt || !charmOwner) exit;
+                004=int charmOwned=0;
+                005=int charmIndex=0;
+                006=while(charmIndex<ShipArts(charmOwner)) { if(ShipArts(charmOwner,charmIndex)==charmArt) charmOwned=1; charmIndex=charmIndex+1; }
+                007=if(!charmOwned) exit;
+                008=if(ShipFindCustomShipInfoByType(charmOwner,'FHDDM_Charm086')<0) ShipAddCustomShipInfo(charmOwner,'FHDDM_Charm086','NoShow');
+                009=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDDM_Charm086',charmOwner,charmArt,0,-860);
+                010=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDDM_Charm086',charmOwner);
+                011=dword a=CurItem();
+                012=dword ranger=Player();
+                013=if(!a || !ranger) exit;
+                014=if(ScriptItemActShip() && ScriptItemActShip()!=ranger) exit;
+                015=int kind=ScriptItemActionType();
+                016=if(CustomArtData(a,3)!=1) exit;
+                017=int now=CurTurn();
+                018=int cancel=0;
+                019=if(now>=CustomArtData(a,1)) cancel=1;
+                020=if(!ItemIsInUse(a)) cancel=1;
+                021=if(kind==1 || kind==2 || kind==45 || ScriptItemActionType(t_OnItemDestroy)) cancel=1;
+                022=if(cancel) {
+                023=CustomArtData(a,3,0);
+                024=CustomArtData(a,2,now+60);
+                025=ShipDeleteCustomShipInfo(ranger,'FHDART_DM_ACTIVE_V1');
+                026=exit;
+                027=}
+                028=if(ShipFindCustomShipInfoByType(ranger,'FHDART_DM_ACTIVE_V1')<0) ShipAddCustomShipInfo(ranger,'FHDART_DM_ACTIVE_V1','NoShow');
+                029=ShipCustomShipInfoData(ranger,'FHDART_DM_ACTIVE_V1',1,CustomArtData(a,1));
+                030=dword star=ShipStar(ranger);
+                031=if(!star) exit;
+                032=int i=0; int count=StarShips(star);
+                033=while(i<count) {
+                034=dword npc=StarShips(star,i);
+                035=if(npc && npc!=ranger) {
+                036=if(ShipFindCustomShipInfoByType(npc,'FHDART_DM_TRUCE_HOOK_V1')<0) {
+                037=int old=RelationToRanger(npc,ranger);
+                038=ShipAddCustomShipInfo(npc,'FHDART_DM_TRUCE_HOOK_V1','NoShow',old);
+                039=}
+                040=RelationToRanger(npc,ranger,100);
+                041=ShipSetBad(npc,0);
+                042=if(ShipOrderObj(npc)==ranger) { ShipOrderObj(npc,0); ShipOrder(npc,0); }
+                043=int j=1;
+                044=while(j<=8) { dword gun=ShipWeapon(npc,j); if(gun && WeaponTarget(gun)==ranger) WeaponTarget(gun,0); j=j+1; }
+                045=}
+                046=i=i+1;
+                047=}
+            }
+            OnActCodeTypes=t_OnStep,t_OnWeaponShot,t_OnMissileShot,t_OnItemDeEquip,t_OnReEnteringForm,t_OnItemEquip,t_OnItemDestroy,t_OnEnteringForm,t_OnNonStandartEqChange
+            OnUseCode ^{
+                001=dword a=CurItem();
+                002=dword ranger=Player();
+                003=if(!a || !ranger) exit;
+                004=if(!ItemIsInUse(a)) { MessageBox('Сначала установите Дипломатическую маску в ячейку артефактов.'); exit; }
+                005=int now=CurTurn();
+                006=if(CustomArtData(a,3)==1 && now<CustomArtData(a,1)) { int left=CustomArtData(a,1)-now; str days=left; MessageBox('Дипломатическая маска уже работает. Осталось дней: '+days); exit; }
+                007=if(CustomArtData(a,3)==1) { CustomArtData(a,3,0); CustomArtData(a,2,now+60); ShipDeleteCustomShipInfo(ranger,'FHDART_DM_ACTIVE_V1'); }
+                008=if(now<CustomArtData(a,2)) { int wait=CustomArtData(a,2)-now; str delay=wait; MessageBox('Повторное включение возможно через '+delay+' дн.'); exit; }
+                009=CustomArtData(a,1,now+10);
+                010=CustomArtData(a,3,1);
+                011=if(ShipFindCustomShipInfoByType(ranger,'FHDART_DM_ACTIVE_V1')<0) ShipAddCustomShipInfo(ranger,'FHDART_DM_ACTIVE_V1','NoShow');
+                012=ShipCustomShipInfoData(ranger,'FHDART_DM_ACTIVE_V1',1,now+10);
+                013=dword star=ShipStar(ranger);
+                014=if(star) {
+                015=int i=0; int count=StarShips(star);
+                016=while(i<count) {
+                017=dword npc=StarShips(star,i);
+                018=if(npc && npc!=ranger) {
+                019=if(ShipFindCustomShipInfoByType(npc,'FHDART_DM_TRUCE_HOOK_V1')<0) {
+                020=int old=RelationToRanger(npc,ranger);
+                021=ShipAddCustomShipInfo(npc,'FHDART_DM_TRUCE_HOOK_V1','NoShow',old);
+                022=}
+                023=RelationToRanger(npc,ranger,100);
+                024=ShipSetBad(npc,0);
+                025=if(ShipOrderObj(npc)==ranger) { ShipOrderObj(npc,0); ShipOrder(npc,0); }
+                026=int j=1;
+                027=while(j<=8) { dword gun=ShipWeapon(npc,j); if(gun && WeaponTarget(gun)==ranger) WeaponTarget(gun,0); j=j+1; }
+                028=}
+                029=i=i+1;
+                030=}
+                031=}
+                032=MessageBox('Дипломатическая маска активирована на 10 дней. Если вы откроете огонь или снимете артефакт, перемирие закончится.');
+            }
+            Size=3
+            Text=Пока установлена, повышает обаяние пилота на 1 (до штатного предела 6). После установки активируется через панель использования. На 10 игровых дней устанавливает перемирие с кораблями текущей системы. Прекращается при выстреле игрока, снятии артефакта или окончании срока. Повторная активация возможна через 60 дней.<TextData3>
+        }
+        FHDEMPParasite ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=68000
+            Name=Электромагнитный паразит
+            OnActCode ^{
+                001=dword parasite=CurItem();
+                002=dword ranger=Player();
+                003=if(!parasite || !ranger || !ItemIsInUse(parasite)) exit;
+                004=if(ItemIsBroken(parasite)) exit;
+                005=if(ScriptItemActShip()!=ranger) exit;
+                006=dword enemy=ScriptItemActObject1();
+                007=if(!enemy || enemy==ranger) exit;
+                008=if(ShipFindCustomShipInfoByType(enemy,'FHDART_EMP_COUNT_V1')<0) ShipAddCustomShipInfo(enemy,'FHDART_EMP_COUNT_V1','NoShow');
+                009=int hits=ShipCustomShipInfoData(enemy,'FHDART_EMP_COUNT_V1',1)+1;
+                010=if(hits<20) {ShipCustomShipInfoData(enemy,'FHDART_EMP_COUNT_V1',1,hits);exit;}
+                011=if(ShipFindCustomShipInfoByType(enemy,'FHDART_EMP_LOCK_A_V1')>=0) {ShipCustomShipInfoData(enemy,'FHDART_EMP_COUNT_V1',1,0);exit;}
+                012=if(ShipFindCustomShipInfoByType(enemy,'FHDART_EMP_LOCK_B_V1')>=0) {ShipCustomShipInfoData(enemy,'FHDART_EMP_COUNT_V1',1,0);exit;}
+                013=dword chosenA=0;
+                014=dword chosenB=0;
+                015=int eligible=0;
+                016=int wi=1;
+                017=int total=ShipCntWeapon(enemy);
+                018=while(wi<=total) {
+                019=dword gun=ShipWeapon(enemy,wi);
+                020=if(gun && ItemIsInUse(gun) && ItemDurability(gun)>0) {
+                021=eligible=eligible+1;
+                022=if(eligible==1) chosenA=gun;
+                023=else if(eligible==2) chosenB=gun;
+                024=else {
+                025=int roll=Rnd(1,eligible);
+                026=if(roll==1) chosenA=gun;
+                027=if(roll==2) chosenB=gun;
+                028=}
+                029=}
+                030=wi=wi+1;
+                031=}
+                032=if(!chosenA) {ShipCustomShipInfoData(enemy,'FHDART_EMP_COUNT_V1',1,19);exit;}
+                033=int untilDay=CurTurn()+1;
+                034=int hpA=ItemDurability(chosenA);
+                035=ShipAddCustomShipInfo(enemy,'FHDART_EMP_LOCK_A_V1','NoShow',Id(chosenA),hpA,untilDay);
+                036=ItemDurability(chosenA,0);
+                037=if(chosenB) {
+                038=int hpB=ItemDurability(chosenB);
+                039=ShipAddCustomShipInfo(enemy,'FHDART_EMP_LOCK_B_V1','NoShow',Id(chosenB),hpB,untilDay);
+                040=ItemDurability(chosenB,0);
+                041=}
+                042=ShipCustomShipInfoData(enemy,'FHDART_EMP_COUNT_V1',1,0);
+                043=if(parasite && !ItemIsBroken(parasite)) {
+                044=int fhdWearRace=ItemOwner(parasite);
+                045=int fhdWearCh=24;
+                046=if(fhdWearRace==0) fhdWearCh=40;
+                047=else if(fhdWearRace==1) fhdWearCh=32;
+                048=else if(fhdWearRace==3) fhdWearCh=18;
+                049=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=12;
+                050=int fhdWearTech=ShipSkill(Player(),2);
+                051=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                052=if(fhdWearCh<2) fhdWearCh=2;
+                053=if(Rnd(1,100)<=fhdWearCh) {
+                054=int fhdNewDur=ItemDurability(parasite)-1;
+                055=if(fhdNewDur<0) fhdNewDur=0;
+                056=ItemDurability(parasite,fhdNewDur);
+                057=if(ItemIsBroken(parasite)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDEMPParasite.BrokenInUse'));
+                058=}
+                059=}
+            }
+            OnActCodeTypes=t_OnDealingDamage
+            Size=5
+            Text=Накопитель регистрирует повторные попадания по одному противнику и передаёт в его системы электромагнитный импульс. После 20 попаданий отключает два случайных орудия цели на один ход.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Вражеский выстрел повредил разрядник <color=255,240,100>Электромагнитного паразита</color>. Требуется ремонт.
+            BrokenInUse=Конденсаторы <color=255,240,100>Электромагнитного паразита</color> выгорели от частых разрядов. Требуется ремонт.
+        }
+        FHDGravityColossus ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=70000
+            Name=Гравитационный колосс
+            OnActCode ^{
+                001=dword artifact=CurItem();
+                002=dword ranger=Player();
+                003=if(!artifact || !ranger) exit;
+                004=if(ScriptItemActShip() && ScriptItemActShip()!=ranger) exit;
+                005=int owned=0;
+                006=int idx=0;
+                007=while(idx<ShipArts(ranger)) {
+                008=if(ShipArts(ranger,idx)==artifact) owned=1;
+                009=idx=idx+1;
+                010=}
+                011=if(!owned) exit;
+                012=if(ScriptItemActionType(t_OnStep) && artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
+                013=dword fhdJwStar=ShipStar(ranger);
+                014=if(fhdJwStar) {
+                015=str fhdJwCur=StarName(fhdJwStar);
+                016=str fhdJwPrev=CustomArtTextData(artifact,2);
+                017=if(fhdJwPrev=='') CustomArtTextData(artifact,2,fhdJwCur);
+                018=else if(fhdJwPrev!=fhdJwCur) {
+                019=CustomArtTextData(artifact,2,fhdJwCur);
+                020=if(artifact && !ItemIsBroken(artifact)) {
+                021=int fhdWearRace=ItemOwner(artifact);
+                022=int fhdWearCh=21;
+                023=if(fhdWearRace==0) fhdWearCh=35;
+                024=else if(fhdWearRace==1) fhdWearCh=28;
+                025=else if(fhdWearRace==3) fhdWearCh=15;
+                026=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=10;
+                027=int fhdWearTech=ShipSkill(ranger,2);
+                028=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                029=if(fhdWearCh<2) fhdWearCh=2;
+                030=if(Rnd(1,100)<=fhdWearCh) {
+                031=int fhdNewDur=ItemDurability(artifact)-1;
+                032=if(fhdNewDur<0) fhdNewDur=0;
+                033=ItemDurability(artifact,fhdNewDur);
+                034=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDGravityColossus.BrokenInUse'));
+                035=}
+                036=}
+                037=}
+                038=}
+                039=}
+                040=int enabled=ItemIsInUse(artifact);
+                041=if(ItemIsBroken(artifact)) enabled=0;
+                042=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) enabled=0;
+                043=int stateMode=CustomArtData(artifact,1);
+                044=int savedVal=CustomArtData(artifact,2);
+                045=int savedJumpBonus=CustomArtData(artifact,3);
+                046=int recalculated=0;
+                047=if(stateMode>0) {
+                048=dword oldHull=IdToItem(stateMode);
+                049=if(oldHull && ItemType(oldHull)==t_Hull) {
+                050=int oldMax=ItemSize(oldHull);
+                051=int restoredMax=oldMax-1000;
+                052=if(restoredMax<1) restoredMax=1;
+                053=int oldHp=HullHP(oldHull);
+                054=ItemSize(oldHull,restoredMax);
+                055=if(oldHp>restoredMax) HullHP(oldHull,restoredMax);
+                056=}
+                057=if(savedVal!=0) ShipSpecialBonuses(ranger,28,ShipSpecialBonuses(ranger,28)-savedVal);
+                058=if(savedJumpBonus!=0) ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)-savedJumpBonus);
+                059=CustomArtData(artifact,1,0);
+                060=CustomArtData(artifact,2,0);
+                061=CustomArtData(artifact,3,0);
+                062=stateMode=0;
+                063=savedVal=0;
+                064=savedJumpBonus=0;
+                065=recalculated=1;
+                066=}
+                067=if(!enabled && stateMode==-1000) {
+                068=int origSize=savedVal;
+                069=if(origSize<=0) origSize=8;
+                070=ItemSize(artifact,origSize);
+                071=if(savedJumpBonus!=0) ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)-savedJumpBonus);
+                072=CustomArtData(artifact,1,0);
+                073=CustomArtData(artifact,2,0);
+                074=CustomArtData(artifact,3,0);
+                075=recalculated=1;
+                076=}
+                077=if(enabled && stateMode==0) {
+                078=int baseSize=ItemSize(artifact);
+                079=if(baseSize<=0) baseSize=8;
+                080=ItemSize(artifact,-1000);
+                081=CustomArtData(artifact,1,-1000);
+                082=CustomArtData(artifact,2,baseSize);
+                083=recalculated=1;
+                084=}
+                085=if(enabled && stateMode==-1000 && ItemSize(artifact)!=-1000) {
+                086=ItemSize(artifact,-1000);
+                087=recalculated=1;
+                088=}
+                089=if(enabled) {
+                090=if(recalculated) ShipCalcParam(ranger);
+                091=int currentJumpBonus=CustomArtData(artifact,3);
+                092=int currentJumpRange=ShipJump(ranger);
+                093=if(currentJumpRange>15 || (currentJumpBonus!=0 && currentJumpRange<15)) {
+                094=if(currentJumpBonus!=0) ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)-currentJumpBonus);
+                095=int unmodifiedJump=ShipJump(ranger);
+                096=int freshJumpBonus=0;
+                097=if(unmodifiedJump>15) {
+                098=freshJumpBonus=15-unmodifiedJump;
+                099=ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)+freshJumpBonus);
+                100=int boundedJump=ShipJump(ranger);
+                101=int iter=0;
+                102=while(boundedJump>15 && iter<50) {
+                103=ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)-1);
+                104=freshJumpBonus=freshJumpBonus-1;
+                105=boundedJump=ShipJump(ranger);
+                106=iter=iter+1;
+                107=}
+                108=}
+                109=CustomArtData(artifact,3,freshJumpBonus);
+                110=recalculated=1;
+                111=}
+                112=}
+                113=if(recalculated) ShipCalcParam(ranger);
+            }
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnStep,t_OnReEnteringForm,t_OnItemDestroy
+            Size=8
+            Text=Компенсирует массу груза локальными гравитационными полями и увеличивает вместимость трюма на 1000 тонн, не изменяя прочность корпуса и не снижая скорость. Максимальная дальность прыжка ограничивается 15 парсеками.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Попадание нарушило гравитационное поле <color=255,240,100>Гравитационного колосса</color>. Трюм вернулся к исходному объёму до ремонта.
+            BrokenInUse=Гравистабилизаторы <color=255,240,100>Гравитационного колосса</color> исчерпали ресурс. Требуется ремонт.
+        }
+        FHDHyperCache ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=80000
+            Name=Гиперпространственный тайник
+            OnActCode ^{
+                001=dword a=CurItem();
+                002=if(!a || !Player() || !ItemIsInUse(a)) exit;
+                003=dword fhdHcShip=Player();
+                004=if(ItemIsBroken(a)) exit;
+                005=dword s=ShipStar(Player());
+                006=if(!s) exit;
+                007=str now=StarName(s);
+                008=if(now=='') exit;
+                009=if(ScriptItemActionType(44)) {
+                010=int found=0; int index=0;
+                011=while(index<ShipArts(Player())) {
+                012=if(ShipArts(Player(),index)==a) found=1;
+                013=index=index+1;
+                014=}
+                015=if(found) CustomArtTextData(a,1,now);
+                016=exit;
+                017=}
+                018=if(ScriptItemActShip()!=Player()) exit;
+                019=str prev=CustomArtTextData(a,1);
+                020=if(prev=='') { CustomArtTextData(a,1,now); exit; }
+                021=if(prev==now) exit;
+                022=CustomArtTextData(a,1,now);
+                023=if(Rnd(1,100)>15) exit;
+                024=int selectedType=Rnd(10,41);
+                025=str selectedCustom='';
+                026=int total=32;
+                027=unknown configuredArts=newarray(1);
+                028=int configuredCount=CT('Artefacts.CustomArtefacts',configuredArts);
+                029=int ci=0;
+                030=while(ci<configuredCount) {
+                031=str artId=GetVariableName(configuredArts[ci]);
+                032=if(artId!='') {
+                033=str artPath='Artefacts.CustomArtefacts.'+artId;
+                034=if(CT(artPath+'.Name')!='') {
+                035=total=total+1;
+                036=if(Rnd(1,total)==1) { selectedType=0; selectedCustom=artId; }
+                037=}
+                038=}
+                039=ci=ci+1;
+                040=}
+                041=dword loot=0;
+                042=if(selectedType>=10 && selectedType<=41) loot=CreateArt(selectedType,6);
+                043=else if(selectedCustom!='') {
+                044=str pickedPath='Artefacts.CustomArtefacts.'+selectedCustom;
+                045=int weight=CT(pickedPath+'.Size');
+                046=int price=CT(pickedPath+'.Cost');
+                047=if(weight<=0) weight=4;
+                048=if(price<=0) price=10000;
+                049=loot=CreateCustomArt(selectedCustom,weight,price,6);
+                050=}
+                051=if(loot) AddItemToShip(Player(),loot);
+                052=if(loot) {
+                053=if(a && !ItemIsBroken(a)) {
+                054=int fhdWearRace=ItemOwner(a);
+                055=int fhdWearCh=24;
+                056=if(fhdWearRace==0) fhdWearCh=40;
+                057=else if(fhdWearRace==1) fhdWearCh=32;
+                058=else if(fhdWearRace==3) fhdWearCh=18;
+                059=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=12;
+                060=int fhdWearTech=ShipSkill(fhdHcShip,2);
+                061=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                062=if(fhdWearCh<2) fhdWearCh=2;
+                063=if(Rnd(1,100)<=fhdWearCh) {
+                064=int fhdNewDur=ItemDurability(a)-1;
+                065=if(fhdNewDur<0) fhdNewDur=0;
+                066=ItemDurability(a,fhdNewDur);
+                067=if(ItemIsBroken(a)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDHyperCache.BrokenInUse'));
+                068=}
+                069=}
+                070=}
+            }
+            OnActCodeTypes=t_OnStep,t_OnItemEquip,t_OnEnteringForm,t_OnReEnteringForm
+            Size=3
+            Text=Хранилище извлекает артефакты, затерявшиеся в гиперпространстве. После перелёта между звёздными системами с вероятностью 15% обнаруживает случайный артефакт из всех стандартных и пользовательских артефактов, зарегистрированных активными модами.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Боевой удар сбил пространственный якорь <color=255,240,100>Гиперпространственного тайника</color>. Требуется ремонт.
+            BrokenInUse=Стабилизатор <color=255,240,100>Гиперпространственного тайника</color> износился. Требуется ремонт.
+        }
+        FHDKamikaze ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=67000
+            Name=Камикадзе
+            OnActCode ^{
+                001=dword artifact=CurItem();
+                002=dword ranger=Player();
+                003=if(!artifact || !ranger) exit;
+                004=if(ScriptItemActionType(t_OnShowingItemInfo)) {
+                005=str fhdArtifactInfo='<color=0,220,110>Бонус при попадании: Камикадзе: +100%</color>. ';
+                006=if(ScriptItemActionType(t_OnWeaponShot)) {
+                007=if(artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
+                008=if(artifact && !ItemIsBroken(artifact)) {
+                009=int fhdWearRace=ItemOwner(artifact);
+                010=int fhdWearCh=15;
+                011=if(fhdWearRace==0) fhdWearCh=25;
+                012=else if(fhdWearRace==1) fhdWearCh=20;
+                013=else if(fhdWearRace==3) fhdWearCh=11;
+                014=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=8;
+                015=int fhdWearTech=ShipSkill(ranger,2);
+                016=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                017=if(fhdWearCh<2) fhdWearCh=2;
+                018=if(Rnd(1,100)<=fhdWearCh) {
+                019=int fhdNewDur=ItemDurability(artifact)-1;
+                020=if(fhdNewDur<0) fhdNewDur=0;
+                021=ItemDurability(artifact,fhdNewDur);
+                022=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDKamikaze.BrokenInUse'));
+                023=}
+                024=}
+                025=}
+                026=exit;
+                027=}
+                028=if(!ItemIsInUse(artifact)) {
+                029=CustomArtTextData(artifact,1,fhdArtifactInfo+'Артефакт не установлен — эффект отключён.');
+                030=exit;
+                031=}
+                032=int rCount=ArtefactTypeInUse(ranger,'FHDOverloadReactor');
+                033=int kCount=ArtefactTypeInUse(ranger,'FHDKamikaze');
+                034=int totalPct=100+30*rCount;
+                035=if(kCount>0) totalPct=totalPct*2;
+                036=fhdArtifactInfo=fhdArtifactInfo+'\nИтоговый урон установленного оружия (до защиты цели):\n';
+                037=int shown=0;
+                038=int k=1;
+                039=while(k<=5) {
+                040=dword gun=ShipWeapon(ranger,k);
+                041=if(gun) {
+                042=int m0=GetEquipmentStats(gun,1);
+                043=int m1=GetEquipmentStats(gun,0);
+                044=if(m0<0) m0=0;
+                045=if(m1<m0) m1=m0;
+                046=int effective0=round(m0*totalPct/100.0);
+                047=int effective1=round(m1*totalPct/100.0);
+                048=str c=effective0; str d=effective1;
+                049=str weaponNum=k;
+                050=fhdArtifactInfo=fhdArtifactInfo+weaponNum+'. '+ItemName(gun)+': '+c+' - '+d+'\n';
+                051=shown=shown+1;
+                052=}
+                053=k=k+1;
+                054=}
+                055=if(shown==0) fhdArtifactInfo=fhdArtifactInfo+'Нет установленного оружия.';
+                056=CustomArtTextData(artifact,1,fhdArtifactInfo);
+                057=exit;
+                058=}
+                059=int owned=0;
+                060=int i=0;
+                061=while(i<ShipArts(ranger)) { if(ShipArts(ranger,i)==artifact) owned=1; i=i+1; }
+                062=if(!owned) exit;
+                063=int ending=0;
+                064=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) ending=1;
+                065=if(ItemIsBroken(artifact)) ending=1;
+                066=
+                067=int migrated=0;
+                068=if(CustomArtData(artifact,1)!=840) {
+                069=int oldGiven=CustomArtData(artifact,2);
+                070=int oldFlags=CustomArtData(artifact,3);
+                071=if(oldGiven>0) { ShipSpecialBonuses(ranger,18,ShipSpecialBonuses(ranger,18)-oldGiven); migrated=1; }
+                072=if(oldFlags>=4) { ShipSpecialBonuses(ranger,17,ShipSpecialBonuses(ranger,17)+1); oldFlags=oldFlags-4; migrated=1; }
+                073=if(oldFlags>=2) { ShipSpecialBonuses(ranger,14,ShipSpecialBonuses(ranger,14)+1); oldFlags=oldFlags-2; migrated=1; }
+                074=if(oldFlags>=1) { ShipSpecialBonuses(ranger,15,ShipSpecialBonuses(ranger,15)+1); migrated=1; }
+                075=CustomArtData(artifact,1,840);
+                076=CustomArtData(artifact,2,0);
+                077=CustomArtData(artifact,3,0);
+                078=}
+                079=if(ShipFindCustomShipInfoByType(ranger,'FHDOR_Manager086')<0) ShipAddCustomShipInfo(ranger,'FHDOR_Manager086','NoShow');
+                080=if(ending) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDOR_Manager086',ranger,artifact,0,-840);
+                081=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDOR_Manager086',ranger);
+                082=if(migrated) ShipCalcParam(ranger);
+            }
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnItemDestroy,t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnNonStandartEqChange,t_OnPlayerChangeHull,t_OnShowingItemInfo,t_OnWeaponShot
+            Size=6
+            Text=Боевой преобразователь закрывает ячейки дроида, сканера и генератора защитного поля, открывая все пять оружейных отсеков. Удваивает минимальный и максимальный урон всех установленных орудий. <TextData1><TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Вражеский огонь повредил боевой контур <color=255,240,100>Камикадзе</color>. Требуется ремонт.
+            BrokenInUse=Системы перегрузки <color=255,240,100>Камикадзе</color> износились и отключились. Требуется ремонт.
+        }
+        FHDMicroExtractor ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=89000
+            Name=Микромодульный экстрактор
+            OnActCode ^{
+                001=dword used=CurItem();
+                002=dword ship=Player();
+                003=if(!used || !ship) exit;
+                004=if(ScriptItemActionType(t_OnStep) && used && ItemIsInUse(used) && !ItemIsBroken(used)) {
+                005=dword fhdJwStar=ShipStar(ship);
+                006=if(fhdJwStar) {
+                007=str fhdJwCur=StarName(fhdJwStar);
+                008=str fhdJwPrev=CustomArtTextData(used,2);
+                009=if(fhdJwPrev=='') CustomArtTextData(used,2,fhdJwCur);
+                010=else if(fhdJwPrev!=fhdJwCur) {
+                011=CustomArtTextData(used,2,fhdJwCur);
+                012=if(used && !ItemIsBroken(used)) {
+                013=int fhdWearRace=ItemOwner(used);
+                014=int fhdWearCh=18;
+                015=if(fhdWearRace==0) fhdWearCh=30;
+                016=else if(fhdWearRace==1) fhdWearCh=24;
+                017=else if(fhdWearRace==3) fhdWearCh=13;
+                018=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=9;
+                019=int fhdWearTech=ShipSkill(ship,2);
+                020=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                021=if(fhdWearCh<2) fhdWearCh=2;
+                022=if(Rnd(1,100)<=fhdWearCh) {
+                023=int fhdNewDur=ItemDurability(used)-1;
+                024=if(fhdNewDur<0) fhdNewDur=0;
+                025=ItemDurability(used,fhdNewDur);
+                026=if(ItemIsBroken(used)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDMicroExtractor.BrokenInUse'));
+                027=}
+                028=}
+                029=}
+                030=}
+                031=}
+                032=if(ItemIsBroken(used) && !ScriptItemActionType(t_OnAnotherItem)) { CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship,used,0,-825); exit; }
+                033=if(ItemIsBroken(used) && ScriptItemActionType(t_OnAnotherItem)) exit;
+                034=if(ScriptItemActionType(t_OnAnotherItem)) {
+                035=if(ScriptItemActShip()!=ship) exit;
+                036=dword equipment=ScriptItemActObject1();
+                037=if(!equipment || equipment==used) exit;
+                038=if(ItemType(equipment)==t_Artefact || ItemType(equipment)==t_Artefact2) exit;
+                039=int module_index=EqModule(equipment);
+                040=if(module_index<0) { MessageBox('На выбранном оборудовании нет микромодуля.'); ScriptItemActParam(2); exit; }
+                041=int chance=50;
+                042=if(ArtefactTypeInUse(ship,'FHDMicroExtractor')>0) chance=100;
+                043=int preserved=0;
+                044=if(Rnd(1,100)<=chance) preserved=1;
+                045=dword recovered=0;
+                046=if(preserved) recovered=CreateMM(module_index);
+                047=ModuleToEquipment(-1,equipment);
+                048=if(recovered) AddItemToShip(ship,recovered);
+                049=if(ShipFindCustomShipInfoByType(ship,'FHDME_Manager0825')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship);
+                050=if(recovered) MessageBox('Микромодуль извлечён и помещён в трюм. Использованный экстрактор разрушен.');
+                051=else MessageBox('Микромодуль потерян во время извлечения. Использованный экстрактор разрушен.');
+                052=ScriptItemActParam(1);
+                053=exit;
+                054=}
+                055=int owned=0;
+                056=int mi=0;
+                057=while(mi<ShipArts(ship)) { if(ShipArts(ship,mi)==used) owned=1; mi=mi+1; }
+                058=if(!owned) exit;
+                059=if(ShipFindCustomShipInfoByType(ship,'FHDME_Manager0825')<0) ShipAddCustomShipInfo(ship,'FHDME_Manager0825','NoShow');
+                060=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship,used,0,-825);
+                061=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship);
+            }
+            OnActCodeTypes=t_OnAnotherItem,t_OnItemEquip,t_OnItemDeEquip,t_OnItemDestroy,t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnNonStandartEqChange,t_OnPlayerChangeHull,t_OnPlayerUseMM
+            Size=3
+            Text=Одноразовый прибор для извлечения микромодулей. Возьмите экстрактор из трюма и нажмите им на оборудование с микромодулем: шанс сохранения 50%. Если второй экстрактор установлен в ячейку артефактов, шанс составляет 100%. Использованный экстрактор исчезает. Пока установлен в ячейку артефактов, усиливает характеристики всего установленного оборудования с микромодулями на 15%.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Попадание вывело из строя манипулятор <color=255,240,100>Микромодульного экстрактора</color>. Требуется ремонт.
+            BrokenInUse=Усилитель <color=255,240,100>Микромодульного экстрактора</color> исчерпал рабочий ресурс. Требуется ремонт.
+        }
+        FHDOverloadReactor ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=64000
+            Name=Реактор перегрузки
+            OnActCode ^{
+                001=dword artifact=CurItem();
+                002=dword ranger=Player();
+                003=if(!artifact || !ranger) exit;
+                004=if(ScriptItemActionType(t_OnShowingItemInfo)) {
+                005=str fhdArtifactInfo='<color=0,220,110>Бонус при попадании: Реактор: +30%</color>. ';
+                006=if(ScriptItemActionType(t_OnWeaponShot)) {
+                007=if(artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
+                008=if(artifact && !ItemIsBroken(artifact)) {
+                009=int fhdWearRace=ItemOwner(artifact);
+                010=int fhdWearCh=12;
+                011=if(fhdWearRace==0) fhdWearCh=20;
+                012=else if(fhdWearRace==1) fhdWearCh=16;
+                013=else if(fhdWearRace==3) fhdWearCh=9;
+                014=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=6;
+                015=int fhdWearTech=ShipSkill(ranger,2);
+                016=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                017=if(fhdWearCh<2) fhdWearCh=2;
+                018=if(Rnd(1,100)<=fhdWearCh) {
+                019=int fhdNewDur=ItemDurability(artifact)-1;
+                020=if(fhdNewDur<0) fhdNewDur=0;
+                021=ItemDurability(artifact,fhdNewDur);
+                022=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDOverloadReactor.BrokenInUse'));
+                023=}
+                024=}
+                025=}
+                026=exit;
+                027=}
+                028=if(!ItemIsInUse(artifact)) {
+                029=CustomArtTextData(artifact,1,fhdArtifactInfo+'Артефакт не установлен — эффект отключён.');
+                030=exit;
+                031=}
+                032=int rCount=ArtefactTypeInUse(ranger,'FHDOverloadReactor');
+                033=int kCount=ArtefactTypeInUse(ranger,'FHDKamikaze');
+                034=int totalPct=100+30*rCount;
+                035=if(kCount>0) totalPct=totalPct*2;
+                036=fhdArtifactInfo=fhdArtifactInfo+'\nИтоговый урон установленного оружия (до защиты цели):\n';
+                037=int shown=0;
+                038=int k=1;
+                039=while(k<=5) {
+                040=dword gun=ShipWeapon(ranger,k);
+                041=if(gun) {
+                042=int m0=GetEquipmentStats(gun,1);
+                043=int m1=GetEquipmentStats(gun,0);
+                044=if(m0<0) m0=0;
+                045=if(m1<m0) m1=m0;
+                046=int effective0=round(m0*totalPct/100.0);
+                047=int effective1=round(m1*totalPct/100.0);
+                048=str c=effective0; str d=effective1;
+                049=str weaponNum=k;
+                050=fhdArtifactInfo=fhdArtifactInfo+weaponNum+'. '+ItemName(gun)+': '+c+' - '+d+'\n';
+                051=shown=shown+1;
+                052=}
+                053=k=k+1;
+                054=}
+                055=if(shown==0) fhdArtifactInfo=fhdArtifactInfo+'Нет установленного оружия.';
+                056=CustomArtTextData(artifact,1,fhdArtifactInfo);
+                057=exit;
+                058=}
+                059=int owned=0;
+                060=int i=0;
+                061=while(i<ShipArts(ranger)) { if(ShipArts(ranger,i)==artifact) owned=1; i=i+1; }
+                062=if(!owned) exit;
+                063=int ending=0;
+                064=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) ending=1;
+                065=if(ItemIsBroken(artifact)) ending=1;
+                066=
+                067=int migrated=0;
+                068=if(CustomArtData(artifact,3)!=840) {
+                069=int oldBlocked=CustomArtData(artifact,1);
+                070=if(oldBlocked>0) { ShipSpecialBonuses(ranger,15,ShipSpecialBonuses(ranger,15)+oldBlocked); migrated=1; }
+                071=CustomArtData(artifact,1,0);
+                072=CustomArtData(artifact,3,840);
+                073=}
+                074=if(ShipFindCustomShipInfoByType(ranger,'FHDOR_Manager086')<0) ShipAddCustomShipInfo(ranger,'FHDOR_Manager086','NoShow');
+                075=if(ending) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDOR_Manager086',ranger,artifact,0,-830);
+                076=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDOR_Manager086',ranger);
+                077=if(migrated) ShipCalcParam(ranger);
+            }
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnItemDestroy,t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnNonStandartEqChange,t_OnPlayerChangeHull,t_OnShowingItemInfo,t_OnWeaponShot
+            Size=6
+            Text=Увеличивает минимальный и максимальный урон всех установленных орудий на 30%. Для питания реактора требуется ячейка дроида, которая становится недоступна. <TextData1><TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Боевое попадание повредило охладитель <color=255,240,100>Реактора перегрузки</color>. Требуется ремонт.
+            BrokenInUse=Активная зона <color=255,240,100>Реактора перегрузки</color> износилась и отключилась. Требуется ремонт.
+        }
+        FHDPirateContract ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=65000
+            Name=Пиратский контрактор
+            NoWear=1
+            OnActCode ^{
+                001=dword contract=CurItem();
+                002=dword ranger=Player();
+                003=if(!contract || !ranger || !ItemIsInUse(contract)) exit;
+                004=if(ScriptItemActShip()!=ranger) exit;
+                005=if(ShipTypeN(ranger)!=t_Ranger) exit;
+                006=if(ShipInPirateClan(ranger)) exit;
+                007=dword victim=ScriptItemActObject1();
+                008=if(!victim || victim==ranger) exit;
+                009=if(ShipTypeN(victim)!=t_Pirate && !ShipOnSidePirateClan(victim)) exit;
+                010=int elapsedDays=CurTurn();
+                011=if(elapsedDays<0) elapsedDays=0;
+                012=int baseReward=5000;
+                013=if(elapsedDays>=4383) baseReward=25000;
+                014=else if(elapsedDays>=3288) baseReward=20000;
+                015=else if(elapsedDays>=2192) baseReward=15000;
+                016=else if(elapsedDays>=1096) baseReward=10000;
+                017=int award=baseReward+(elapsedDays/360)*750;
+                018=ShipMoney(ranger,ShipMoney(ranger)+award);
+            }
+            OnActCodeTypes=t_OnDealingFatalDamage
+            Size=4
+            Text=Передаёт Коалиции сведения об уничтоженных пиратских кораблях и начисляет владельцу вознаграждение. Контракт действует только для рейнджеров, не являющихся пиратами; размер выплаты зависит от текущего года.<TextData3>
+        }
+        FHDRocketMirror ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=58000
+            Name=Ракетный отражатель
+            OnActCode ^{
+                001=dword a=CurItem();
+                002=dword ranger=Player();
+                003=if(!ranger || !a || !ItemIsInUse(a)) exit;
+                004=if(ItemIsBroken(a)) exit;
+                005=if(ScriptItemActShip() && ScriptItemActShip()!=ranger) exit;
+                006=dword star=ShipStar(ranger);
+                007=if(!star) exit;
+                008=int count=StarShips(star);
+                009=str name=star;
+                010=if(CustomArtTextData(a,1)==name && CustomArtData(a,1)==count && CustomArtData(a,2)==CurTurn()) exit;
+                011=int i=0;
+                012=while(i<count) {
+                013=dword npc=StarShips(star,i);
+                014=if(npc && npc!=ranger) {
+                015=if(ShipFindCustomShipInfoByType(npc,'FHDART_RM_SHOT_HOOK_V1')<0) ShipAddCustomShipInfo(npc,'FHDART_RM_SHOT_HOOK_V1','NoShow');
+                016=if(ShipFindCustomShipInfoByType(npc,'FHDART_RM_DELAY_STEP_V1')<0) ShipAddCustomShipInfo(npc,'FHDART_RM_DELAY_STEP_V1','NoShow');
+                017=}
+                018=i=i+1;
+                019=}
+                020=CustomArtTextData(a,1,name);
+                021=CustomArtData(a,1,count);
+                022=CustomArtData(a,2,CurTurn());
+            }
+            OnActCodeTypes=t_OnStep,t_OnItemEquip,t_OnReEnteringForm
+            Size=4
+            Text=Регистрирует направленные на корабль ракеты и перехватывает сигнал, заменяя команду на возврат в отсек с дальнейшей детонацией. Шанс перехвата на ракету: 15%.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Попадание сбило отражающие контуры <color=255,240,100>Ракетного отражателя</color>. Требуется ремонт.
+            BrokenInUse=Рефлекторные пластины <color=255,240,100>Ракетного отражателя</color> износились. Требуется ремонт.
+        }
+        FHDSmartMagnet ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=51000
+            Name=Умный магнит
+            OnActCode ^{
+                001=if(ScriptItemActionType(t_OnAnotherItem) || ScriptItemActionType(t_OnCheckingUsability)) {
+                002=dword usedMagnet=CurItem();
+                003=dword magnetShip=Player();
+                004=if(usedMagnet && ItemIsBroken(usedMagnet)) exit;
+                005=dword targetHook=ScriptItemActObject1();
+                006=if(!usedMagnet || !magnetShip || ScriptItemActShip()!=magnetShip) exit;
+                007=if(!targetHook || ItemType(targetHook)!=t_CargoHook) exit;
+                008=if(ScriptItemActionType(t_OnCheckingUsability)) { ScriptItemActParam(1); exit; }
+                009=if(CustomArtData(usedMagnet,1)==1) { ScriptItemActParam(1); exit; }
+                010=CustomArtData(usedMagnet,1,1);
+                011=int magnetRange=GetEquipmentStats(targetHook,1);
+                012=int magnetPower=GetEquipmentStats(targetHook,0);
+                013=SetEquipmentStats(targetHook,magnetRange+100,1);
+                014=SetEquipmentStats(targetHook,magnetPower+50,0);
+                015=ShipCalcParam(magnetShip);
+                016=ScriptItemActParam(1);
+                017=exit;
+                018=}
+                019=dword art=CurItem();
+                020=if(!art || !Player() || !ItemIsInUse(art)) exit;
+                021=dword fhdMagShip=Player();
+                022=if(ItemIsBroken(art)) exit;
+                023=if(ScriptItemActShip()!=Player()) exit;
+                024=if(CustomArtData(art,3)==1) exit;
+                025=if(!ShipInNormalSpace(Player())) exit;
+                026=int reach=ShipHookRange(Player());
+                027=int power=ShipHookPower(Player());
+                028=int freeSpace=ShipFreeSpace(Player());
+                029=if(reach<=0 || power<=0 || freeSpace<=0) exit;
+                030=dword star=ShipStar(Player());
+                031=if(!star) exit;
+                032=int goodsMask=CustomArtData(art,2);
+                033=int count=StarItems(star);
+                034=int i=0;
+                035=while(i<count) {
+                036=dword pending=StarItems(star,i);
+                037=if(pending && ShipPicksItem(Player(),pending)==1) freeSpace=freeSpace-ItemSize(pending);
+                038=i=i+1;
+                039=}
+                040=if(freeSpace<=0) exit;
+                041=i=0;
+                042=int assigned=0;
+                043=while(i<count && assigned<8 && freeSpace>0) {
+                044=dword loot=StarItems(star,i);
+                045=if(loot && ItemSize(loot)<=power && ItemSize(loot)<=freeSpace) {
+                046=int ltype=ItemType(loot);
+                047=int allowed=0;
+                048=if(ltype>=8) allowed=1;
+                049=else if(ltype>=0 && ltype<=7 && goodsMask>0) {
+                050=int bitVal=1;
+                051=int bi=0;
+                052=while(bi<ltype) { bitVal=bitVal*2; bi=bi+1; }
+                053=if((goodsMask/bitVal)%2==1) allowed=1;
+                054=}
+                055=if(allowed && Dist(Player(),loot)<=reach && ShipPicksItem(Player(),loot)==0) {
+                056=ShipPicksItem(Player(),loot,1);
+                057=freeSpace=freeSpace-ItemSize(loot);
+                058=assigned=assigned+1;
+                059=}
+                060=}
+                061=i=i+1;
+                062=}
+                063=if(assigned>0) {
+                064=int fhdMagW=0;
+                065=while(fhdMagW<assigned && !ItemIsBroken(art)) {
+                066=if(art && !ItemIsBroken(art)) {
+                067=int fhdWearRace=ItemOwner(art);
+                068=int fhdWearCh=15;
+                069=if(fhdWearRace==0) fhdWearCh=25;
+                070=else if(fhdWearRace==1) fhdWearCh=20;
+                071=else if(fhdWearRace==3) fhdWearCh=11;
+                072=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=8;
+                073=int fhdWearTech=ShipSkill(fhdMagShip,2);
+                074=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                075=if(fhdWearCh<2) fhdWearCh=2;
+                076=if(Rnd(1,100)<=fhdWearCh) {
+                077=int fhdNewDur=ItemDurability(art)-1;
+                078=if(fhdNewDur<0) fhdNewDur=0;
+                079=ItemDurability(art,fhdNewDur);
+                080=if(ItemIsBroken(art)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDSmartMagnet.BrokenInUse'));
+                081=}
+                082=}
+                083=fhdMagW=fhdMagW+1;
+                084=}
+                085=}
+            }
+            OnActCodeTypes=t_OnStep,t_OnAnotherItem,t_OnCheckingUsability
+            OnUseCode ^{
+                001=dword fhdUseArt=CurItem();
+                002=if(fhdUseArt && ItemIsBroken(fhdUseArt)) { MessageBox('Артефакт сломан и требует ремонта на научной или пиратской базе.'); exit; }
+                003=dword art=CurItem();
+                004=dword ranger=Player();
+                005=if(!art || !ranger) exit;
+                006=unknown gnames=newarray(8);
+                007=gnames[0]='Продовольствие';
+                008=gnames[1]='Медикаменты';
+                009=gnames[2]='Техника';
+                010=gnames[3]='Предметы роскоши';
+                011=gnames[4]='Минералы';
+                012=gnames[5]='Алкоголь';
+                013=gnames[6]='Оружие';
+                014=gnames[7]='Наркотики';
+                015=int running=1;
+                016=while(running) {
+                017=int disabled=CustomArtData(art,3);
+                018=int mask=CustomArtData(art,2);
+                019=unknown menu=newarray(11);
+                020=if(disabled==0) menu[0]='Автоподбор: [ВКЛ] (нажмите для выключения)';
+                021=else menu[0]='Автоподбор: [ВЫКЛ] (нажмите для включения)';
+                022=int g=0;
+                023=int bitVal=1;
+                024=while(g<8) {
+                025=if((mask/bitVal)%2==1) menu[g+1]='Товар — '+gnames[g]+': [ВКЛ]';
+                026=else menu[g+1]='Товар — '+gnames[g]+': [ВЫКЛ]';
+                027=bitVal=bitVal*2;
+                028=g=g+1;
+                029=}
+                030=menu[9]='Выбрать все товары';
+                031=menu[10]='Отключить все товары';
+                032=int choice=ListBox('Умный магнит — настройки сбора',menu);
+                033=if(choice<0) running=0;
+                034=else if(choice==0) {
+                035=if(disabled==0) CustomArtData(art,3,1);
+                036=else CustomArtData(art,3,0);
+                037=}
+                038=else if(choice>=1 && choice<=8) {
+                039=int targetG=choice-1;
+                040=int tBit=1;
+                041=int ti=0;
+                042=while(ti<targetG) { tBit=tBit*2; ti=ti+1; }
+                043=if((mask/tBit)%2==1) mask=mask-tBit;
+                044=else mask=mask+tBit;
+                045=CustomArtData(art,2,mask);
+                046=}
+                047=else if(choice==9) CustomArtData(art,2,255);
+                048=else if(choice==10) CustomArtData(art,2,0);
+                049=}
+            }
+            Size=4
+            Text=Малокские «гениальные» учёные создали устройство, которое крепится на захват и позволяет автоматически собирать предметы в космосе. Через панель использования можно включать или отключать автоподбор и выбирать, какие рыночные товары подбирать (оборудование, артефакты и прочие предметы собираются автоматически, пока автоподбор включён). Если вставить артефакт в захват, дальность захвата увеличится на 100, а мощность — на 50.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Вражеский огонь повредил гравизахват <color=255,240,100>Умного магнита</color>. Требуется ремонт.
+            BrokenInUse=Катушки наведения <color=255,240,100>Умного магнита</color> исчерпали ресурс. Требуется ремонт.
+        }
+        FHDSpacePredator ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=52000
+            Name=Пространственный хищник
+            OnActCode ^{
+                001=dword art=CurItem();
+                002=dword ranger=Player();
+                003=if(!art || !ranger) exit;
+                004=if(!ItemIsInUse(art)) exit;
+                005=if(ItemIsBroken(art)) exit;
+                006=if(ScriptItemActShip()!=ranger) exit;
+                007=dword victim=ScriptItemActObject1();
+                008=if(!victim || victim==ranger) exit;
+                009=int eligible=0;
+                010=dword first=0;
+                011=dword second=0;
+                012=int i=1;
+                013=int n=ShipItems(victim);
+                014=while(i<n) {
+                015=dword candidate=ShipItems(victim,i);
+                016=if(candidate) {
+                017=int kind=ItemType(candidate);
+                018=if((kind>=t_FuelTanks && kind<=t_DefGenerator) || (kind>=t_Weapon1 && kind<=t_CustomWeapon)) {
+                019=eligible=eligible+1;
+                020=if(eligible==1) first=candidate;
+                021=else if(eligible==2) second=candidate;
+                022=else {
+                023=int pick=Rnd(1,eligible);
+                024=if(pick==1) first=candidate;
+                025=if(pick==2) second=candidate;
+                026=}
+                027=}
+                028=}
+                029=i=i+1;
+                030=}
+                031=int slot=1;
+                032=while(slot<=2) {
+                033=dword original=0;
+                034=if(slot==1) original=first;
+                035=if(slot==2) original=second;
+                036=if(original) {
+                037=dword kept=GetItemFromShip(victim,original);
+                038=if(kept) ShipAddDropItem(victim,kept);
+                039=}
+                040=slot=slot+1;
+                041=}
+                042=if(art && !ItemIsBroken(art)) {
+                043=int fhdWearRace=ItemOwner(art);
+                044=int fhdWearCh=24;
+                045=if(fhdWearRace==0) fhdWearCh=40;
+                046=else if(fhdWearRace==1) fhdWearCh=32;
+                047=else if(fhdWearRace==3) fhdWearCh=18;
+                048=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=12;
+                049=int fhdWearTech=ShipSkill(Player(),2);
+                050=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                051=if(fhdWearCh<2) fhdWearCh=2;
+                052=if(Rnd(1,100)<=fhdWearCh) {
+                053=int fhdNewDur=ItemDurability(art)-1;
+                054=if(fhdNewDur<0) fhdNewDur=0;
+                055=ItemDurability(art,fhdNewDur);
+                056=if(ItemIsBroken(art)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDSpacePredator.BrokenInUse'));
+                057=}
+                058=}
+            }
+            OnActCodeTypes=t_OnDealingFatalDamage
+            Size=5
+            Text=Искажает пространство вокруг уничтоженного корабля и сохраняет сверх обычных трофеев два случайных предмета его оборудования в том состоянии, в каком они находились на корабле в момент уничтожения. Не заменяет стандартную добычу. Действует только при установке в ячейку артефактов.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Попадание вывело из строя притягивающий луч <color=255,240,100>Пространственного хищника</color>. Требуется ремонт.
+            BrokenInUse=Эмиттер <color=255,240,100>Пространственного хищника</color> выгорел от перегрузок. Требуется ремонт.
+        }
+        FHDTimeStone ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=100000
+            Name=Осколок вечности
+            NoWear=1
+            OnActCode ^{
+                01=dword crystal=CurItem();
+                02=dword vessel=ScriptItemActShip();
+                03=if(vessel!=Player()) exit;
+                04=if(!ItemIsInUse(crystal)) exit;
+                05=if(CustomArtData(crystal,1)!=0) exit;
+                06=int damage=ScriptItemActParam();
+                07=if(damage<=0) exit;
+                08=int hp=HullHP(vessel);
+                09=if(hp<=0 || damage<hp) exit;
+                10=CustomArtData(crystal,1,1);
+                11=ScriptItemActParam(0);
+                12=ShipOrder(vessel,0);
+                13=HullHP(vessel,1);
+                14=if(ShipInNormalSpace(vessel) && ShipStar(vessel)==ShipStar(Player())) ShowStaticEffect('FHDTimeStone',CoordX(vessel),CoordY(vessel));
+                15=ShipRepairEq(vessel);
+                16=HullHP(vessel,'To100');
+                17=dword spent=GetArtFromShip(vessel,crystal);
+                18=if(spent) FreeItem(spent);
+            }
+            OnActCodeTypes=t_OnTakingDamage,t_OnTakingDamageEn,t_OnTakingDamageSp,t_OnTakingDamageMi
+            Size=5
+            Text=Кристалл неизвестного происхождения, создающий вокруг корабля локальное искажение времени. Во время уничтожения корабля выброс энергии активирует кристалл, который возвращает корпусу, всему установленному оборудованию и артефактам полную прочность, не затрагивая окружающий мир. После срабатывания бесследно исчезает.<TextData3>
+        }
+        FHDTradeOracle ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=74000
+            Name=Торговый оракул
+            GoodName0=продовольствие
+            GoodName1=медикаменты
+            GoodName2=технику
+            GoodName3=предметы роскоши
+            GoodName4=минералы
+            GoodName5=алкоголь
+            GoodName6=оружие
+            GoodName7=наркотики
+            MsgNoPlanets=Торговый оракул: в текущей системе нет планет.
+            MsgNoRoutes=Торговый оракул: прибыльных маршрутов из текущей системы по открытым безопасным системам не найдено.
+            MsgNoSys=Торговый оракул: нет данных о текущей системе.
+            MsgNotEquipped=Установите Торговый оракул в ячейку артефактов.
+            OracleHeader=<color=220,0,0>Торговый оракул:</color> 3 самых выгодных товара из системы <color=0,110,35>STAR</color>:
+            OracleLine=<br>NUM) <color=115,55,15>GOOD</color>: купить на <color=0,155,255>FROM</color> (QTY т, по BUY) -> продать на <color=0,155,255>TO</color> (сист. <color=0,110,35>STAR</color>, по SELL). Выгода: <color=0,145,35>+DIFF/т</color>
+            ShopNoProfit=<color=220,0,0>Торговый оракул:</color> <color=115,55,15>GOOD</color> (сист. <color=0,110,35>STAR</color>)<br>Выгодных цен на этот товар в текущей системе нет!
+            ShopProfit=<color=220,0,0>Торговый оракул:</color> <color=115,55,15>GOOD</color> (сист. <color=0,110,35>STAR</color>)<br>Выгоднее всего продать на <color=0,155,255>PLANET</color> по PRICE (<color=0,145,35>+DIFF/т</color>).
+            ShopRecommend=<color=220,0,0>Торговый оракул:</color> <color=115,55,15>GOOD</color> (сист. <color=0,110,35>STAR</color>)<br>С текущей планеты выгодно не продать.<br>Рекомендую купить на <color=0,155,255>FROM</color> (QTY т, по BUY) и продать на <color=0,155,255>TO</color> по SELL (<color=0,145,35>+DIFF/т</color>).
+            ShopRecommendStation=<color=220,0,0>Торговый оракул:</color> <color=115,55,15>GOOD</color> (сист. <color=0,110,35>STAR</color>)<br>Рекомендую купить на <color=0,155,255>FROM</color> (QTY т, по BUY) и продать на <color=0,155,255>TO</color> по SELL (<color=0,145,35>+DIFF/т</color>).
+            OnUseCode ^{
+                001=dword fhdOracleArt=CurItem();
+                002=if(fhdOracleArt && ItemIsBroken(fhdOracleArt)) { MessageBox('Артефакт сломан и требует ремонта на научной или пиратской базе.'); exit; }
+                003=dword ranger=Player();
+                004=if(!ranger) exit;
+                005=if(!ItemIsInUse(CurItem())) { MessageBox(CT('Artefacts.CustomArtefacts.FHDTradeOracle.MsgNotEquipped')); exit; }
+                006=if(fhdOracleArt && !ItemIsBroken(fhdOracleArt)) {
+                007=int fhdWearRace=ItemOwner(fhdOracleArt);
+                008=int fhdWearCh=24;
+                009=if(fhdWearRace==0) fhdWearCh=40;
+                010=else if(fhdWearRace==1) fhdWearCh=32;
+                011=else if(fhdWearRace==3) fhdWearCh=18;
+                012=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=12;
+                013=int fhdWearTech=ShipSkill(Player(),2);
+                014=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                015=if(fhdWearCh<2) fhdWearCh=2;
+                016=if(Rnd(1,100)<=fhdWearCh) {
+                017=int fhdNewDur=ItemDurability(fhdOracleArt)-1;
+                018=if(fhdNewDur<0) fhdNewDur=0;
+                019=ItemDurability(fhdOracleArt,fhdNewDur);
+                020=if(ItemIsBroken(fhdOracleArt)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDTradeOracle.BrokenInUse'));
+                021=}
+                022=}
+                023=dword curSys=ShipStar(ranger);
+                024=if(!curSys) { MessageBox(CT('Artefacts.CustomArtefacts.FHDTradeOracle.MsgNoSys')); exit; }
+                025=int curN=StarPlanets(curSys);
+                026=if(curN<1) { MessageBox(CT('Artefacts.CustomArtefacts.FHDTradeOracle.MsgNoPlanets')); exit; }
+                027=int totalStars=GalaxyStars();
+                028=int best1=0; int best2=0; int best3=0;
+                029=int good1=-1; int good2=-1; int good3=-1;
+                030=int stock1=0; int stock2=0; int stock3=0;
+                031=int buyP1=0; int buyP2=0; int buyP3=0;
+                032=int sellP1=0; int sellP2=0; int sellP3=0;
+                033=dword from1=0; dword from2=0; dword from3=0;
+                034=dword to1=0; dword to2=0; dword to3=0;
+                035=dword star1=0; dword star2=0; dword star3=0;
+                036=int gIdx=0;
+                037=while(gIdx<8) {
+                038=dword bestBuy=0; int minBuyPrice=999999999; int buyStock=0;
+                039=int iCur=0;
+                040=while(iCur<curN) {
+                041=dword pBuy=StarPlanets(curSys,iCur);
+                042=if(pBuy) {
+                043=int ownBuy=PlanetOwner(pBuy);
+                044=if(ownBuy!=None && ownBuy!=Kling && PlanetCustomFaction(pBuy)=='' && PlanetPopulation(pBuy)>0 && GetRelationPlanet(pBuy,ranger)>=10) {
+                045=int avail=GoodsAdd(pBuy,gIdx,0);
+                046=if(avail>0) {
+                047=int bp=GoodsBuyPrice(pBuy,gIdx);
+                048=if(bp>0 && bp<minBuyPrice) { minBuyPrice=bp; bestBuy=pBuy; buyStock=avail; }
+                049=}
+                050=}
+                051=}
+                052=iCur=iCur+1;
+                053=}
+                054=if(bestBuy) {
+                055=dword bestSell=0; dword bestSellStar=0; int maxSellPrice=-1;
+                056=int sIdx=0;
+                057=while(sIdx<totalStars) {
+                058=dword candStar=GalaxyStar(sIdx);
+                059=if(candStar) {
+                060=if(SectorVisible(StarToCon(candStar)) && StarOwner(candStar)!=1 && StarCustomFaction(candStar)=='') {
+                061=int pCnt=StarPlanets(candStar);
+                062=int jPlan=0;
+                063=while(jPlan<pCnt) {
+                064=dword pSell=StarPlanets(candStar,jPlan);
+                065=if(pSell && pSell!=bestBuy) {
+                066=int ownSell=PlanetOwner(pSell);
+                067=if(ownSell!=None && ownSell!=Kling && PlanetCustomFaction(pSell)=='' && PlanetPopulation(pSell)>0 && GetRelationPlanet(pSell,ranger)>=10) {
+                068=int sp=GoodsSellPrice(pSell,gIdx);
+                069=if(sp>maxSellPrice) { maxSellPrice=sp; bestSell=pSell; bestSellStar=candStar; }
+                070=}
+                071=}
+                072=jPlan=jPlan+1;
+                073=}
+                074=}
+                075=}
+                076=sIdx=sIdx+1;
+                077=}
+                078=if(bestSell) {
+                079=int margin=maxSellPrice-minBuyPrice;
+                080=if(margin>best1) {
+                081=best3=best2; good3=good2; stock3=stock2; buyP3=buyP2; sellP3=sellP2; from3=from2; to3=to2; star3=star2;
+                082=best2=best1; good2=good1; stock2=stock1; buyP2=buyP1; sellP2=sellP1; from2=from1; to2=to1; star2=star1;
+                083=best1=margin; good1=gIdx; stock1=buyStock; buyP1=minBuyPrice; sellP1=maxSellPrice; from1=bestBuy; to1=bestSell; star1=bestSellStar;
+                084=} else if(margin>best2) {
+                085=best3=best2; good3=good2; stock3=stock2; buyP3=buyP2; sellP3=sellP2; from3=from2; to3=to2; star3=star2;
+                086=best2=margin; good2=gIdx; stock2=buyStock; buyP2=minBuyPrice; sellP2=maxSellPrice; from2=bestBuy; to2=bestSell; star2=bestSellStar;
+                087=} else if(margin>best3) {
+                088=best3=margin; good3=gIdx; stock3=buyStock; buyP3=minBuyPrice; sellP3=maxSellPrice; from3=bestBuy; to3=bestSell; star3=bestSellStar;
+                089=}
+                090=}
+                091=}
+                092=gIdx=gIdx+1;
+                093=}
+                094=if(good1<0) { MessageBox(CT('Artefacts.CustomArtefacts.FHDTradeOracle.MsgNoRoutes')); exit; }
+                095=str g1s=good1; str g2s=good2; str g3s=good3;
+                096=str name1=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName'+g1s);
+                097=str pr1=best1; str pr2=best2; str pr3=best3;
+                098=str q1=stock1; str q2=stock2; str q3=stock3;
+                099=str bp1s=buyP1; str bp2s=buyP2; str bp3s=buyP3;
+                100=str sp1s=sellP1; str sp2s=sellP2; str sp3s=sellP3;
+                101=str msg=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.OracleHeader'),'STAR',StarName(curSys));
+                102=str l1=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.OracleLine'),'NUM','1','GOOD',name1,'FROM',PlanetName(from1),'QTY',q1);
+                103=l1=Format(l1,'BUY',bp1s,'TO',PlanetName(to1),'STAR',StarName(star1),'SELL',sp1s);
+                104=l1=Format(l1,'DIFF',pr1);
+                105=msg=msg+l1;
+                106=if(good2>=0) {
+                107=str name2=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName'+g2s);
+                108=str l2=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.OracleLine'),'NUM','2','GOOD',name2,'FROM',PlanetName(from2),'QTY',q2);
+                109=l2=Format(l2,'BUY',bp2s,'TO',PlanetName(to2),'STAR',StarName(star2),'SELL',sp2s);
+                110=l2=Format(l2,'DIFF',pr2);
+                111=msg=msg+l2;
+                112=}
+                113=if(good3>=0) {
+                114=str name3=CT('Artefacts.CustomArtefacts.FHDTradeOracle.GoodName'+g3s);
+                115=str l3=Format(CT('Artefacts.CustomArtefacts.FHDTradeOracle.OracleLine'),'NUM','3','GOOD',name3,'FROM',PlanetName(from3),'QTY',q3);
+                116=l3=Format(l3,'BUY',bp3s,'TO',PlanetName(to3),'STAR',StarName(star3),'SELL',sp3s);
+                117=l3=Format(l3,'DIFF',pr3);
+                118=msg=msg+l3;
+                119=}
+                120=MessageBox(msg);
+            }
+            Size=3
+            Text=Экономический вычислитель. При нажатии ПКМ по товару в магазине показывает, где его выгоднее продать в текущей системе. При активации находит 3 разных товара текущей системы с максимальной выгодой продажи по всем открытым безопасным системам (кроме доминаторских и клисанских).<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Вражеский огонь повредил аналитический блок <color=255,240,100>Торгового оракула</color>. Требуется ремонт.
+            BrokenInUse=Аналитическая матрица <color=255,240,100>Торгового оракула</color> износилась от частых запросов. Требуется ремонт.
+        }
+        FHDUltraShield ^{
+            CanBeABDrop=1
+            CanBeReward=1
+            CanBeTreasure=1
+            Cost=66000
+            Name=Ультращит
+            OnActCode ^{
+                001=dword artifact=CurItem();
+                002=dword ranger=Player();
+                003=if(!artifact || !ranger) exit;
+                004=if(ScriptItemActionType(t_OnTakingDamage)) {
+                005=if(artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
+                006=if(artifact && !ItemIsBroken(artifact)) {
+                007=int fhdWearRace=ItemOwner(artifact);
+                008=int fhdWearCh=15;
+                009=if(fhdWearRace==0) fhdWearCh=25;
+                010=else if(fhdWearRace==1) fhdWearCh=20;
+                011=else if(fhdWearRace==3) fhdWearCh=11;
+                012=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=8;
+                013=int fhdWearTech=ShipSkill(ranger,2);
+                014=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                015=if(fhdWearCh<2) fhdWearCh=2;
+                016=if(Rnd(1,100)<=fhdWearCh) {
+                017=int fhdNewDur=ItemDurability(artifact)-1;
+                018=if(fhdNewDur<0) fhdNewDur=0;
+                019=ItemDurability(artifact,fhdNewDur);
+                020=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDUltraShield.BrokenInUse'));
+                021=}
+                022=}
+                023=}
+                024=exit;
+                025=}
+                026=if(ItemIsBroken(artifact)) { CreateActCodeEvent(t_OnNonStandartEqChange,'FHDUS_Manager085',ranger,artifact,0,-850); exit; }
+                027=int owned=0;
+                028=int i=0;
+                029=while(i<ShipArts(ranger)) { if(ShipArts(ranger,i)==artifact) owned=1; i=i+1; }
+                030=if(!owned) exit;
+                031=if(ShipFindCustomShipInfoByType(ranger,'FHDUS_Manager085')<0) ShipAddCustomShipInfo(ranger,'FHDUS_Manager085','NoShow');
+                032=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDUS_Manager085',ranger,artifact,0,-850);
+                033=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDUS_Manager085',ranger);
+            }
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnItemDestroy,t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnNonStandartEqChange,t_OnPlayerChangeHull,t_OnTakingDamage
+            Size=6
+            Text=Перенаправляет энергию радара и захвата на генератор защитного поля, закрывая их ячейки. Удваивает силу установленного ГЗП до предела защиты 99%.<TextData3>
+            Broken=(сломан)
+            BrokenInBattle=Попадание перегрузило контур <color=255,240,100>Ультращита</color>. Бонус ГЗП отключён до ремонта.
+            BrokenInUse=Резонатор <color=255,240,100>Ультращита</color> исчерпал ресурс. Требуется ремонт.
+        }
+    }
+}
+MicroModuls ^{
+    FHDAS999125 ^{
+        Cost=100
+        CustomTag=FHDAS999125
+        Equipments=Scaner
+        Fragility=0
+        Name=Внутренний сканер Всесканера
+        OnPlanets=0
+        Priority=0
+        Ruins=
+        Size=100
+        Special=1
+    }
+}
+ShipInfo ^{
+    AddInfo ^{
+        CustomInfos ^{
+            FHDAF_Manager0813 ^{
+                Description=NoShow
+                Icon=0
+                Name=Артефакторий
+                OnActCode ^{
+                    001=dword ranger=Player();
+                    002=if(!ranger) exit;
+                    003=int state=ShipFindCustomShipInfoByType(ranger,'FHDAF_Manager0813');
+                    004=if(state<0) exit;
+                    005=if(ShipCustomShipInfoData(ranger,state,3)!=0) exit;
+                    006=ShipCustomShipInfoData(ranger,state,3,1);
+                    007=int oldArts=ShipCustomShipInfoData(ranger,state,1);
+                    008=int oldWeapons=ShipCustomShipInfoData(ranger,state,2);
+                    009=int beforeArts=ShipSpecialBonuses(ranger,19);
+                    010=int beforeWeapons=ShipSpecialBonuses(ranger,18);
+                    011=int baseArts=beforeArts-oldArts;
+                    012=int baseWeapons=beforeWeapons+oldWeapons;
+                    013=int penaltyState=ShipFindCustomShipInfoByType(ranger,'FHDAF_Overflow0816');
+                    014=if(penaltyState<0) { ShipAddCustomShipInfo(ranger,'FHDAF_Overflow0816','NoShow'); penaltyState=ShipFindCustomShipInfoByType(ranger,'FHDAF_Overflow0816'); }
+                    015=int oldPenalty=ShipCustomShipInfoData(ranger,penaltyState,1);
+                    016=int beforeArmor=ShipSpecialBonuses(ranger,0);
+                    017=int beforeShield=ShipSpecialBonuses(ranger,8);
+                    018=dword excluded=0;
+                    019=if(ScriptItemActParam()==-813) excluded=ScriptItemActObject1();
+                    020=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnDropItem) || ScriptItemActionType(t_OnDropItemFixed) || ScriptItemActionType(t_OnMovingItemToStorage)) excluded=ScriptItemActObject1();
+                    021=dword arriving=0;
+                    022=if(ScriptItemActionType(t_OnItemEquip)) arriving=ScriptItemActObject1();
+                    023=int mode=0;
+                    024=int i=0;
+                    025=while(i<ShipArts(ranger)) {
+                    026=dword candidate=ShipArts(ranger,i);
+                    027=if(candidate && candidate!=excluded && (ItemIsInUse(candidate) || candidate==arriving) && !ItemIsBroken(candidate) && EquipmentImageName(candidate)=='FHDArtefactov' && mode==0) {
+                    028=int requested=CustomArtData(candidate,1);
+                    029=if(requested>=1 && requested<=2) mode=requested;
+                    030=}
+                    031=i=i+1;
+                    032=}
+                    033=ShipSpecialBonuses(ranger,19,baseArts);
+                    034=ShipSpecialBonuses(ranger,18,baseWeapons);
+                    035=int available=ShipSlots(ranger,1);
+                    036=int alreadyOpen=ShipSlots(ranger,2);
+                    037=int slotLimit=4;
+                    038=unknown slotConfig=newarray(1);
+                    039=int slotEntries=CT('Artefacts.NumericValues',slotConfig);
+                    040=int slotIndex=0;
+                    041=while(slotIndex<slotEntries) {
+                    042=if(GetVariableName(slotConfig[slotIndex])=='MaxSlots') slotLimit=slotConfig[slotIndex];
+                    043=slotIndex=slotIndex+1;
+                    044=}
+                    045=if(slotLimit<4) slotLimit=4;
+                    046=if(slotLimit>32) slotLimit=32;
+                    047=if(available<mode) mode=0;
+                    048=int closedCount=slotLimit-alreadyOpen;
+                    049=if(closedCount<0) closedCount=0;
+                    050=int newArts=mode*4;
+                    051=if(newArts>closedCount) newArts=closedCount;
+                    052=int overflow=mode*4-newArts;
+                    053=ShipSpecialBonuses(ranger,0,beforeArmor+oldPenalty-overflow);
+                    054=ShipSpecialBonuses(ranger,8,beforeShield+oldPenalty-overflow);
+                    055=ShipCustomShipInfoData(ranger,penaltyState,1,overflow);
+                    056=ShipSpecialBonuses(ranger,19,baseArts+newArts);
+                    057=ShipSpecialBonuses(ranger,18,baseWeapons-mode);
+                    058=ShipCustomShipInfoData(ranger,state,1,newArts);
+                    059=ShipCustomShipInfoData(ranger,state,2,mode);
+                    060=if(ShipFindCustomShipInfoByType(ranger,'FHDOR_Manager086')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDOR_Manager086',ranger);
+                    061=dword refreshSlots=ShipEqInSlot(ranger,t_Artefact,1);
+                    062=if(beforeArts!=ShipSpecialBonuses(ranger,19) || beforeWeapons!=ShipSpecialBonuses(ranger,18) || beforeArmor!=ShipSpecialBonuses(ranger,0) || beforeShield!=ShipSpecialBonuses(ranger,8)) ShipCalcParam(ranger);
+                    063=ShipCustomShipInfoData(ranger,state,3,0);
+                }
+                OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnNonStandartEqChange,t_OnPlayerChangeHull,t_OnDropItem,t_OnDropItemFixed,t_OnMovingItemToStorage,t_OnItemEquip,t_OnItemDeEquip
+            }
+            FHDAF_Overflow0816 ^{
+                Description=NoShow
+                Icon=0
+                Name=Артефакторий — штраф за лишние ячейки
+            }
+            FHDART_ALLSCAN_UI ^{
+                Description=NoShow
+                Icon=0
+                Name=Всесканер
+            }
+            FHDART_DM_ACTIVE_V1 ^{
+                Name=Активное дипломатическое перемирие
+                Text=
+            }
+            FHDART_DM_TRUCE_HOOK_V1 ^{
+                Name=Восстановление отношений после маски
+                OnActCode ^{
+                    001=dword npc=ScriptItemActShip();
+                    002=dword ranger=Player();
+                    003=if(!npc || !ranger || npc==ranger) exit;
+                    004=int idx=ShipFindCustomShipInfoByType(ranger,'FHDART_DM_ACTIVE_V1');
+                    005=if(idx<0 || ArtefactTypeInUse(ranger,'FHDDiplomaticMask')<1 || ShipCustomShipInfoData(ranger,'FHDART_DM_ACTIVE_V1',1)<=CurTurn()) {
+                    006=int old=ShipCustomShipInfoData(npc,'FHDART_DM_TRUCE_HOOK_V1',1);
+                    007=RelationToRanger(npc,ranger,old);
+                    008=ShipDeleteCustomShipInfo(npc,'FHDART_DM_TRUCE_HOOK_V1');
+                    009=exit;
+                    010=}
+                    011=RelationToRanger(npc,ranger,100);
+                    012=ShipSetBad(npc,0);
+                    013=if(ShipOrderObj(npc)==ranger) { ShipOrderObj(npc,0); ShipOrder(npc,0); }
+                    014=int j=1;
+                    015=while(j<=8) { dword gun=ShipWeapon(npc,j); if(gun && WeaponTarget(gun)==ranger) WeaponTarget(gun,0); j=j+1; }
+                }
+                OnActCodeTypes=t_OnStep
+                Text=
+            }
+            FHDART_EMP_COUNT_V1 ^{
+                Name=Учёт электромагнитных попаданий
+                Text=
+            }
+            FHDART_EMP_LOCK_A_V1 ^{
+                Name=Временное подавление вооружения
+                OnActCode ^{
+                    001=dword enemy=ScriptItemActShip();
+                    002=if(!enemy) exit;
+                    003=int itemId=ShipCustomShipInfoData(enemy,'FHDART_EMP_LOCK_A_V1',1);
+                    004=int untilDay=ShipCustomShipInfoData(enemy,'FHDART_EMP_LOCK_A_V1',3);
+                    005=if(itemId==0) exit;
+                    006=if(CurTurn()<untilDay && ScriptItemActionType()!=61) exit;
+                    007=dword gun=IdToItem(itemId);
+                    008=if(gun) {
+                    009=int prevIntegrity=ShipCustomShipInfoData(enemy,'FHDART_EMP_LOCK_A_V1',2);
+                    010=if(prevIntegrity>0) ItemDurability(gun,prevIntegrity);
+                    011=}
+                    012=ShipDeleteCustomShipInfo(enemy,'FHDART_EMP_LOCK_A_V1');
+                }
+                OnActCodeTypes=t_OnStep,t_OnDeath
+                Text=
+            }
+            FHDART_EMP_LOCK_B_V1 ^{
+                Name=Временное подавление вооружения
+                OnActCode ^{
+                    001=dword enemy=ScriptItemActShip();
+                    002=if(!enemy) exit;
+                    003=int itemId=ShipCustomShipInfoData(enemy,'FHDART_EMP_LOCK_B_V1',1);
+                    004=int untilDay=ShipCustomShipInfoData(enemy,'FHDART_EMP_LOCK_B_V1',3);
+                    005=if(itemId==0) exit;
+                    006=if(CurTurn()<untilDay && ScriptItemActionType()!=61) exit;
+                    007=dword gun=IdToItem(itemId);
+                    008=if(gun) {
+                    009=int prevIntegrity=ShipCustomShipInfoData(enemy,'FHDART_EMP_LOCK_B_V1',2);
+                    010=if(prevIntegrity>0) ItemDurability(gun,prevIntegrity);
+                    011=}
+                    012=ShipDeleteCustomShipInfo(enemy,'FHDART_EMP_LOCK_B_V1');
+                }
+                OnActCodeTypes=t_OnStep,t_OnDeath
+                Text=
+            }
+            FHDART_GIFT_FHDAllScan_V1 ^{
+
+            }
+            FHDART_GIFT_FHDArmorConverter_V1 ^{
+
+            }
+            FHDART_GIFT_FHDCreator_V1 ^{
+
+            }
+            FHDART_GIFT_FHDDarkContract_V1 ^{
+
+            }
+            FHDART_GIFT_FHDDiplomaticMask_V1 ^{
+
+            }
+            FHDART_GIFT_FHDEMPParasite_V1 ^{
+
+            }
+            FHDART_GIFT_FHDGravityColossus_V1 ^{
+
+            }
+            FHDART_GIFT_FHDHyperCache_V1 ^{
+
+            }
+            FHDART_GIFT_FHDKamikaze_V1 ^{
+
+            }
+            FHDART_GIFT_FHDMicroExtractor_V1 ^{
+
+            }
+            FHDART_GIFT_FHDOverloadReactor_V1 ^{
+
+            }
+            FHDART_GIFT_FHDPirateContract_V1 ^{
+
+            }
+            FHDART_GIFT_FHDRocketMirror_V1 ^{
+
+            }
+            FHDART_GIFT_FHDSmartMagnet_V1 ^{
+
+            }
+            FHDART_GIFT_FHDSpacePredator_V1 ^{
+
+            }
+            FHDART_GIFT_FHDTimeStone_V1 ^{
+
+            }
+            FHDART_GIFT_FHDTradeOracle_V1 ^{
+
+            }
+            FHDART_GIFT_FHDUltraShield_V1 ^{
+
+            }
+            FHDART_RM_DELAY_STEP_V1 ^{
+                Name=Отложенное отражение: двухдневный таймер
+                OnActCode ^{
+                    001=dword shooter=ScriptItemActShip();
+                    002=dword player=Player();
+                    003=if(!shooter || !player || shooter==player) exit;
+                    004=int pending=ShipCustomShipInfoData(shooter,'FHDART_RM_SHOT_HOOK_V1',3);
+                    005=if(pending<=0) exit;
+                    006=dword star=ShipStar(shooter);
+                    007=int usable=0;
+                    008=if(star && ShipStar(player)==star && ArtefactTypeInUse(player,'FHDRocketMirror')>=1) usable=1;
+                    009=int i=1;
+                    010=while(i<=16) {
+                    011=str ix=i;
+                    012=str tag='FHDART_RM_SLOT_V2_'+ix;
+                    013=if(ShipFindCustomShipInfoByType(shooter,tag)>=0) {
+                    014=dword stored=ShipCustomShipInfoData(shooter,tag,1);
+                    015=if(stored) {
+                    016=dword valid=0;
+                    017=if(usable) {
+                    018=int j=0;
+                    019=while(j<StarMissiles(star)) {
+                    020=dword current=StarMissiles(star,j);
+                    021=if(current==stored) { valid=current; break; }
+                    022=j=j+1;
+                    023=}
+                    024=}
+                    025=int launched=ShipCustomShipInfoData(shooter,tag,2);
+                    026=if(valid==0) {
+                    027=ShipCustomShipInfoData(shooter,tag,1,0);
+                    028=ShipCustomShipInfoData(shooter,tag,2,0);
+                    029=pending=pending-1;
+                    030=} else {
+                    031=if(MissileOwner(valid)==shooter && MissileTarget(valid)==player) {
+                    032=if(CurTurn()>=launched+2) {
+                    033=MissileOwner(valid,player);
+                    034=MissileTarget(valid,shooter);
+                    035=ShipCustomShipInfoData(shooter,tag,1,0);
+                    036=ShipCustomShipInfoData(shooter,tag,2,0);
+                    037=pending=pending-1;
+                    038=}
+                    039=} else {
+                    040=ShipCustomShipInfoData(shooter,tag,1,0);
+                    041=ShipCustomShipInfoData(shooter,tag,2,0);
+                    042=pending=pending-1;
+                    043=}
+                    044=}
+                    045=}
+                    046=}
+                    047=i=i+1;
+                    048=}
+                    049=if(pending<0) pending=0;
+                    050=ShipCustomShipInfoData(shooter,'FHDART_RM_SHOT_HOOK_V1',3,pending);
+                }
+                OnActCodeTypes=t_OnStep
+                Text=
+            }
+            FHDART_RM_SHOT_HOOK_V1 ^{
+                Name=Отложенное отражение: регистрация пуска
+                OnActCode ^{
+                    001=dword shooter=ScriptItemActShip();
+                    002=dword missile=ScriptItemActObject1();
+                    003=dword player=Player();
+                    004=if(!shooter || !missile || !player || shooter==player) exit;
+                    005=if(ArtefactTypeInUse(player,'FHDRocketMirror')<1) exit;
+                    006=if(ShipStar(shooter)!=ShipStar(player)) exit;
+                    007=if(MissileTarget(missile)!=player) exit;
+                    008=if(Rnd(1,100)>15) exit;
+                    009=int i=1;
+                    010=while(i<=16) {
+                    011=str ix=i;
+                    012=str tag='FHDART_RM_SLOT_V2_'+ix;
+                    013=if(ShipFindCustomShipInfoByType(shooter,tag)>=0) {
+                    014=if(ShipCustomShipInfoData(shooter,tag,1)==missile) exit;
+                    015=}
+                    016=i=i+1;
+                    017=}
+                    018=i=1;
+                    019=while(i<=16) {
+                    020=ix=i;
+                    021=tag='FHDART_RM_SLOT_V2_'+ix;
+                    022=if(ShipFindCustomShipInfoByType(shooter,tag)<0) ShipAddCustomShipInfo(shooter,tag,'NoShow');
+                    023=if(ShipCustomShipInfoData(shooter,tag,1)==0) {
+                    024=ShipCustomShipInfoData(shooter,tag,1,missile);
+                    025=ShipCustomShipInfoData(shooter,tag,2,CurTurn());
+                    026=int pending=ShipCustomShipInfoData(shooter,'FHDART_RM_SHOT_HOOK_V1',3);
+                    027=ShipCustomShipInfoData(shooter,'FHDART_RM_SHOT_HOOK_V1',3,pending+1);
+                    028=int fhdRmI=0;
+                    029=while(fhdRmI<ShipArts(player)) {
+                    030=dword fhdRmArt=ShipArts(player,fhdRmI);
+                    031=if(fhdRmArt && ItemIsInUse(fhdRmArt) && !ItemIsBroken(fhdRmArt) && EquipmentImageName(fhdRmArt)=='FHDRocketMirror') {
+                    032=if(fhdRmArt && !ItemIsBroken(fhdRmArt)) {
+                    033=int fhdWearRace=ItemOwner(fhdRmArt);
+                    034=int fhdWearCh=18;
+                    035=if(fhdWearRace==0) fhdWearCh=30;
+                    036=else if(fhdWearRace==1) fhdWearCh=24;
+                    037=else if(fhdWearRace==3) fhdWearCh=13;
+                    038=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=9;
+                    039=int fhdWearTech=ShipSkill(player,2);
+                    040=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                    041=if(fhdWearCh<2) fhdWearCh=2;
+                    042=if(Rnd(1,100)<=fhdWearCh) {
+                    043=int fhdNewDur=ItemDurability(fhdRmArt)-1;
+                    044=if(fhdNewDur<0) fhdNewDur=0;
+                    045=ItemDurability(fhdRmArt,fhdNewDur);
+                    046=if(ItemIsBroken(fhdRmArt)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDRocketMirror.BrokenInUse'));
+                    047=}
+                    048=}
+                    049=break;
+                    050=}
+                    051=fhdRmI=fhdRmI+1;
+                    052=}
+                    053=exit;
+                    054=}
+                    055=i=i+1;
+                    056=}
+                }
+                OnActCodeTypes=t_OnMissileShot
+                Text=
+            }
+            FHDART_RM_SLOT_V2_1 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_10 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_11 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_12 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_13 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_14 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_15 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_16 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_2 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_3 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_4 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_5 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_6 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_7 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_8 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDART_RM_SLOT_V2_9 ^{
+                Name=Учёт ракеты
+                Text=
+            }
+            FHDAS_Service125 ^{
+                Description=NoShow
+                Icon=0
+                Name=Всесканер
+                OnActCode ^{
+                    001=dword player=Player();
+                    002=if(!player) exit;
+                    003=int info=ShipFindCustomShipInfoByType(player,'FHDAS_Service125');
+                    004=if(info<0) exit;
+                    005=if(ShipCustomShipInfoTextData(player,info,3)=='busy') exit;
+                    006=ShipCustomShipInfoTextData(player,info,3,'busy');
+                    007=int active=ArtefactTypeInUse(player,'FHDAllScan');
+                    008=dword excluded=0;
+                    009=if(ScriptItemActionType(t_OnNonStandartEqChange) && ScriptItemActParam()==-778) excluded=ScriptItemActObject1();
+                    010=if(excluded && ItemIsInUse(excluded)) active=active-1;
+                    011=int tag=FindBonusByNameInCfg('FHDAS999125');
+                    012=dword service=0;
+                    013=int i=1;
+                    014=while(i<ShipItems(player)) {
+                    015=dword item=ShipItems(player,i);
+                    016=if(item && ItemType(item)==t_Scaner && tag>=0) {
+                    017=if(ItemExtraSpecialsCountByType(item,tag)>0) {
+                    018=if(!service) service=item;
+                    019=else { GetItemFromShip(player,item); FreeItem(item); i=i-1; }
+                    020=}
+                    021=}
+                    022=i=i+1;
+                    023=}
+                    024=if(active>0 && tag>=0) {
+                    025=int added=ShipCustomShipInfoData(player,info,3);
+                    026=if(ShipSlots(player,4)<=0) {
+                    027=ShipSpecialBonuses(player,14,ShipSpecialBonuses(player,14)+1);
+                    028=ShipCustomShipInfoData(player,info,3,added+1);
+                    029=ShipCalcParam(player);
+                    030=}
+                    031=if(!service) {
+                    032=service=CreateEquipment(t_Scaner,1,1,People);
+                    033=if(service) {
+                    034=SetEquipmentStats(service,125);
+                    035=ItemCost(service,0);
+                    036=ItemExtraSpecialsAddByType(service,tag);
+                    037=AddItemToShip(player,service);
+                    038=}
+                    039=}
+                    040=if(service) {
+                    041=SetEquipmentStats(service,125);
+                    042=ItemDurability(service,100);
+                    043=NoDropItem(service,1);
+                    044=dword previous=ShipEqInSlot(player,t_Scaner);
+                    045=if(previous && previous!=service) {
+                    046=if(ShipCustomShipInfoData(player,info,2)==0) ShipCustomShipInfoData(player,info,2,Id(previous));
+                    047=ItemIsInUse(previous,player,0);
+                    048=}
+                    049=if(!ItemIsInUse(service)) ItemIsInUse(service,player,1);
+                    050=ShipCustomShipInfoData(player,info,1,Id(service));
+                    051=}
+                    052=}
+                    053=else {
+                    054=if(service) { NoDropItem(service,0); GetItemFromShip(player,service); FreeItem(service); }
+                    055=ShipCustomShipInfoData(player,info,1,0);
+                    056=int addedBack=ShipCustomShipInfoData(player,info,3);
+                    057=if(addedBack>0) {
+                    058=ShipSpecialBonuses(player,14,ShipSpecialBonuses(player,14)-addedBack);
+                    059=ShipCustomShipInfoData(player,info,3,0);
+                    060=ShipCalcParam(player);
+                    061=}
+                    062=int previousId=ShipCustomShipInfoData(player,info,2);
+                    063=if(previousId>0 && !ShipEqInSlot(player,t_Scaner) && ShipSlots(player,4)>0) {
+                    064=i=1;
+                    065=while(i<ShipItems(player)) {
+                    066=dword candidate=ShipItems(player,i);
+                    067=if(candidate && ItemType(candidate)==t_Scaner && Id(candidate)==previousId) { ItemIsInUse(candidate,player,1); break; }
+                    068=i=i+1;
+                    069=}
+                    070=}
+                    071=ShipCustomShipInfoData(player,info,2,0);
+                    072=}
+                    073=
+                    074=if(active>0 && service && CurrentForm()=='Ship' && FormCurShip()==player) {
+                    075=InterfacePos('Ship','S_Scaner_0n',0,0,0);
+                    076=InterfaceImage('Ship','S_Scaner_0n','GI,Bm.FormShip2.2ScanerH');
+                    077=InterfacePos('Ship','S_Scaner_0a',0,0,0);
+                    078=InterfaceImage('Ship','S_Scaner_0a','GI,Bm.FormShip2.2ScanerH');
+                    079=InterfacePos('Ship','S_Scaner_0b',0,0,0);
+                    080=InterfaceImage('Ship','S_Scaner_0b','GI,Bm.FormShip2.2ScanerH');
+                    081=InterfacePos('Ship','S_Scaner_0Ex',0,0,0);
+                    082=InterfaceImage('Ship','S_Scaner_0Ex','GI,Bm.FormShip2.2ScanerH');
+                    083=InterfacePos('Ship','S_Scaner_0i',-10000,-10000,0);
+                    084=InterfacePos('Ship','S_Scaner_0anim',-10000,-10000,0);
+                    085=InterfacePos('Ship','S_Scaner_0Repair',-10000,-10000,0);
+                    086=InterfacePos('Ship','S_Scaner_0Set',-10000,-10000,0);
+                    087=InterfacePos('Ship','S_Scaner_0z',-10000,-10000,0);
+                    088=InterfaceState('Ship','S_Scaner_0z',0);
+                    089=InterfaceState('Ship','S_Scaner_0off',1);
+                    090=} else {
+                    091=InterfaceImage('Ship','S_Scaner_0n','');
+                    092=InterfaceImage('Ship','S_Scaner_0a','');
+                    093=InterfaceImage('Ship','S_Scaner_0b','');
+                    094=InterfaceImage('Ship','S_Scaner_0Ex','');
+                    095=InterfacePos('Ship','S_Scaner_0n',0,0,0);
+                    096=InterfacePos('Ship','S_Scaner_0a',0,0,0);
+                    097=InterfacePos('Ship','S_Scaner_0b',0,0,0);
+                    098=InterfacePos('Ship','S_Scaner_0Ex',0,0,0);
+                    099=InterfacePos('Ship','S_Scaner_0i',0,0,0);
+                    100=InterfacePos('Ship','S_Scaner_0anim',0,0,0);
+                    101=InterfacePos('Ship','S_Scaner_0Repair',0,0,0);
+                    102=InterfacePos('Ship','S_Scaner_0Set',0,0,0);
+                    103=InterfacePos('Ship','S_Scaner_0z',0,0,0);
+                    104=InterfaceState('Ship','S_Scaner_0z',-1);
+                    105=InterfaceState('Ship','S_Scaner_0off',-1);
+                    106=}
+                    107=ShipCustomShipInfoTextData(player,info,3,'');
+                }
+                OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnEnteringOtherShip,t_OnLeavingOtherShip,t_OnReEnteringOtherShip,t_OnPlayerChangeHull,t_OnNonStandartEqChange
+            }
+            FHDDM_Charm086 ^{
+                Description=NoShow
+                Icon=0
+                Name=Обаяние дипломатической маски
+                OnActCode ^{
+                    001=dword maskOwner=Player();
+                    002=if(!maskOwner) exit;
+                    003=int charmInfo=ShipFindCustomShipInfoByType(maskOwner,'FHDDM_Charm086');
+                    004=if(charmInfo<0) exit;
+                    005=int masks=ArtefactTypeInUse(maskOwner,'FHDDiplomaticMask');
+                    006=if(ScriptItemActParam()==-860) {
+                    007=dword endingMask=ScriptItemActObject1();
+                    008=if(endingMask && ItemIsInUse(endingMask)) masks=masks-1;
+                    009=}
+                    010=int wantedCharm=0;
+                    011=if(masks>0) wantedCharm=1;
+                    012=int oldCharm=ShipCustomShipInfoData(maskOwner,charmInfo,1);
+                    013=if(oldCharm!=wantedCharm) {
+                    014=ShipSpecialBonuses(maskOwner,26,ShipSpecialBonuses(maskOwner,26)-oldCharm+wantedCharm);
+                    015=ShipCustomShipInfoData(maskOwner,charmInfo,1,wantedCharm);
+                    016=}
+                }
+                OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnLeavingForm,t_OnEnteringOtherShip,t_OnReEnteringOtherShip,t_OnNonStandartEqChange,t_OnDropItem,t_OnDropItemFixed,t_OnMovingItemToStorage,t_OnPlayerChangeHull,t_OnPlayerUseMM,t_OnPlayerBuyEq
+            }
+            FHDKM_Scan084 ^{
+                Description=NoShow
+                Icon=0
+                Name=Боевой преобразователь
+            }
+            FHDKM_Slots084 ^{
+                Description=NoShow
+                Icon=0
+                Name=Боевой преобразователь
+            }
+            FHDME_Manager0825 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+                OnActCode ^{
+                    001=dword ranger=Player();
+                    002=if(!ranger) exit;
+                    003=int manager=ShipFindCustomShipInfoByType(ranger,'FHDME_Manager0825');
+                    004=if(manager<0) exit;
+                    005=if(ShipCustomShipInfoData(ranger,manager,1)>0) exit;
+                    006=ShipCustomShipInfoData(ranger,manager,1,1);
+                    007=int changed=0;
+                    008=int k=1;
+                    009=while(k<=12) {
+                    010=str ks=k;
+                    011=str sname='FHDME_Slot0825_'+ks;
+                    012=int sidx=ShipFindCustomShipInfoByType(ranger,sname);
+                    013=if(sidx>=0) {
+                    014=int savedId=ShipCustomShipInfoData(ranger,sidx,1);
+                    015=if(savedId>0) {
+                    016=int d0=ShipCustomShipInfoData(ranger,sidx,2);
+                    017=int d1=ShipCustomShipInfoData(ranger,sidx,3);
+                    018=dword prev=0;
+                    019=int pi=1;
+                    020=while(pi<ShipItems(ranger)) { dword pit=ShipItems(ranger,pi); if(pit && Id(pit)==savedId) { prev=pit; break; } pi=pi+1; }
+                    021=if(!prev) prev=IdToItem(savedId);
+                    022=if(prev) {
+                    023=if(d0>0) { int cur0=GetEquipmentStats(prev,0)-d0; if(cur0<1) cur0=1; SetEquipmentStats(prev,cur0,0); changed=1; }
+                    024=if(d1>0) { int cur1=GetEquipmentStats(prev,1)-d1; if(cur1<1) cur1=1; SetEquipmentStats(prev,cur1,1); changed=1; }
+                    025=}
+                    026=ShipCustomShipInfoData(ranger,sidx,1,0);
+                    027=ShipCustomShipInfoData(ranger,sidx,2,0);
+                    028=ShipCustomShipInfoData(ranger,sidx,3,0);
+                    029=}
+                    030=}
+                    031=k=k+1;
+                    032=}
+                    033=int active=ArtefactTypeInUse(ranger,'FHDMicroExtractor');
+                    034=if(ScriptItemActParam()==-825) { dword excl=ScriptItemActObject1(); if(excl && ItemIsInUse(excl)) active=active-1; }
+                    035=dword leaving=0;
+                    036=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnDropItem) || ScriptItemActionType(t_OnDropItemFixed) || ScriptItemActionType(t_OnMovingItemToStorage)) leaving=ScriptItemActObject1();
+                    037=if(active>0) {
+                    038=unknown eqList=newarray(12);
+                    039=eqList[0]=ShipEqInSlot(ranger,t_FuelTanks);
+                    040=eqList[1]=ShipEqInSlot(ranger,t_Engine);
+                    041=eqList[2]=ShipEqInSlot(ranger,t_Radar);
+                    042=eqList[3]=ShipEqInSlot(ranger,t_Scaner);
+                    043=eqList[4]=ShipEqInSlot(ranger,t_RepairRobot);
+                    044=eqList[5]=ShipEqInSlot(ranger,t_CargoHook);
+                    045=eqList[6]=ShipEqInSlot(ranger,t_DefGenerator);
+                    046=eqList[7]=ShipWeapon(ranger,1);
+                    047=eqList[8]=ShipWeapon(ranger,2);
+                    048=eqList[9]=ShipWeapon(ranger,3);
+                    049=eqList[10]=ShipWeapon(ranger,4);
+                    050=eqList[11]=ShipWeapon(ranger,5);
+                    051=int slotNum=1;
+                    052=int ei=0;
+                    053=while(ei<12) {
+                    054=dword eq=eqList[ei];
+                    055=if(eq && eq!=leaving && ItemIsInUse(eq) && EqModule(eq)>=0) {
+                    056=int etype=ItemType(eq);
+                    057=int s0=GetEquipmentStats(eq,0);
+                    058=int add0=(s0*15+50)/100;
+                    059=if(s0>0 && add0<1) add0=1;
+                    060=if(etype==t_DefGenerator) { if(s0+add0>99) add0=99-s0; if(add0<0) add0=0; }
+                    061=int add1=0;
+                    062=if(etype==t_Engine || etype==t_CargoHook || (etype>=t_Weapon1 && etype<=t_CustomWeapon)) {
+                    063=int s1=GetEquipmentStats(eq,1);
+                    064=add1=(s1*15+50)/100;
+                    065=if(s1>0 && add1<1) add1=1;
+                    066=}
+                    067=if(add0>0 || add1>0) {
+                    068=if(add0>0) SetEquipmentStats(eq,s0+add0,0);
+                    069=if(add1>0) SetEquipmentStats(eq,GetEquipmentStats(eq,1)+add1,1);
+                    070=str sn=slotNum;
+                    071=str stag='FHDME_Slot0825_'+sn;
+                    072=if(ShipFindCustomShipInfoByType(ranger,stag)<0) ShipAddCustomShipInfo(ranger,stag,'NoShow');
+                    073=int stIdx=ShipFindCustomShipInfoByType(ranger,stag);
+                    074=ShipCustomShipInfoData(ranger,stIdx,1,Id(eq));
+                    075=ShipCustomShipInfoData(ranger,stIdx,2,add0);
+                    076=ShipCustomShipInfoData(ranger,stIdx,3,add1);
+                    077=slotNum=slotNum+1;
+                    078=changed=1;
+                    079=}
+                    080=}
+                    081=ei=ei+1;
+                    082=}
+                    083=}
+                    084=if(changed) ShipCalcParam(ranger);
+                    085=ShipCustomShipInfoData(ranger,manager,1,0);
+                }
+                OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnLeavingForm,t_OnEnteringOtherShip,t_OnReEnteringOtherShip,t_OnNonStandartEqChange,t_OnDropItem,t_OnDropItemFixed,t_OnMovingItemToStorage,t_OnPlayerChangeHull,t_OnPlayerUseMM,t_OnPlayerBuyEq,t_OnItemEquip,t_OnItemDeEquip
+            }
+            FHDME_Slot0825_1 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_2 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_3 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_4 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_5 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_6 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_7 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_8 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_9 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_10 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_11 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDME_Slot0825_12 ^{
+                Description=NoShow
+                Icon=0
+                Name=Микромодульный экстрактор
+            }
+            FHDOR_Droid084 ^{
+                Description=NoShow
+                Icon=0
+                Name=Боевой преобразователь
+            }
+            FHDOR_Manager083 ^{
+                Description=NoShow
+                Icon=0
+                Name=Реактор перегрузки / Камикадзе
+                OnActCode ^{
+                    001=exit;
+                }
+                OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnLeavingForm,t_OnEnteringOtherShip,t_OnReEnteringOtherShip,t_OnNonStandartEqChange,t_OnDropItem,t_OnDropItemFixed,t_OnMovingItemToStorage,t_OnPlayerChangeHull,t_OnPlayerUseMM,t_OnPlayerBuyEq
+            }
+            FHDOR_Manager086 ^{
+                Description=NoShow
+                Icon=0
+                Name=Реактор перегрузки / Камикадзе
+                OnActCode ^{
+                    001=dword ranger=Player();
+                    002=if(!ranger) exit;
+                    003=int manager=ShipFindCustomShipInfoByType(ranger,'FHDOR_Manager086');
+                    004=if(manager<0) exit;
+                    005=if(ScriptItemActionType(t_OnDealingDamage)) {
+                    006=if(ScriptItemActShip()!=ranger) exit;
+                    007=int oldDamage=ScriptItemActParam();
+                    008=if(oldDamage>0) {
+                    009=int reactorCount=ArtefactTypeInUse(ranger,'FHDOverloadReactor');
+                    010=int kamikazeCount=ArtefactTypeInUse(ranger,'FHDKamikaze');
+                    011=int multiplier=100+30*reactorCount;
+                    012=if(kamikazeCount>0) multiplier=multiplier*2;
+                    013=if(multiplier>100) ScriptItemActParam(round(oldDamage*multiplier/100.0));
+                    014=}
+                    015=exit;
+                    016=}
+                    017=if(ShipCustomShipInfoData(ranger,manager,1)>0) exit;
+                    018=ShipCustomShipInfoData(ranger,manager,1,1);
+                    019=int active=ArtefactTypeInUse(ranger,'FHDOverloadReactor');
+                    020=int kamActive=ArtefactTypeInUse(ranger,'FHDKamikaze');
+                    021=if(ScriptItemActParam()==-840) { dword excludedKam=ScriptItemActObject1(); if(excludedKam && ItemIsInUse(excludedKam)) kamActive=kamActive-1; }
+                    022=if(ScriptItemActParam()==-830) {
+                    023=dword excluded=ScriptItemActObject1();
+                    024=if(excluded && ItemIsInUse(excluded)) active=active-1;
+                    025=}
+                    026=dword leaving=0;
+                    027=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnDropItem) || ScriptItemActionType(t_OnDropItemFixed) || ScriptItemActionType(t_OnMovingItemToStorage)) leaving=ScriptItemActObject1();
+                    028=
+                    029=int rSlots=ShipFindCustomShipInfoByType(ranger,'FHDOR_Droid084');
+                    030=if(rSlots<0) { ShipAddCustomShipInfo(ranger,'FHDOR_Droid084','NoShow'); rSlots=ShipFindCustomShipInfoByType(ranger,'FHDOR_Droid084'); }
+                    031=int kSlots=ShipFindCustomShipInfoByType(ranger,'FHDKM_Slots084');
+                    032=if(kSlots<0) { ShipAddCustomShipInfo(ranger,'FHDKM_Slots084','NoShow'); kSlots=ShipFindCustomShipInfoByType(ranger,'FHDKM_Slots084'); }
+                    033=int kScan=ShipFindCustomShipInfoByType(ranger,'FHDKM_Scan084');
+                    034=if(kScan<0) { ShipAddCustomShipInfo(ranger,'FHDKM_Scan084','NoShow'); kScan=ShipFindCustomShipInfoByType(ranger,'FHDKM_Scan084'); }
+                    035=int beforeDroid=ShipSpecialBonuses(ranger,15);
+                    036=int beforeDef=ShipSpecialBonuses(ranger,17);
+                    037=int beforeScan=ShipSpecialBonuses(ranger,14);
+                    038=int beforeGuns=ShipSpecialBonuses(ranger,18);
+                    039=ShipSpecialBonuses(ranger,15,beforeDroid+ShipCustomShipInfoData(ranger,rSlots,1)+ShipCustomShipInfoData(ranger,kSlots,2));
+                    040=ShipSpecialBonuses(ranger,17,beforeDef+ShipCustomShipInfoData(ranger,kSlots,3));
+                    041=ShipSpecialBonuses(ranger,14,beforeScan+ShipCustomShipInfoData(ranger,kScan,1));
+                    042=ShipSpecialBonuses(ranger,18,beforeGuns-ShipCustomShipInfoData(ranger,kSlots,1));
+                    043=int rDroid=0;
+                    044=int kDroid=0;
+                    045=int kDef=0;
+                    046=int kScanner=0;
+                    047=int kGuns=0;
+                    048=dword hull=ShipItems(ranger,0);
+                    049=if(active>0 && hull && ShipSlots(ranger,5)>0) {
+                    050=rDroid=GetEquipmentStats(hull,5)+ShipSpecialBonuses(ranger,15);
+                    051=if(rDroid<0) rDroid=0;
+                    052=ShipSpecialBonuses(ranger,15,ShipSpecialBonuses(ranger,15)-rDroid);
+                    053=}
+                    054=if(kamActive>0 && hull) {
+                    055=if(ShipSlots(ranger,5)>0) {
+                    056=kDroid=GetEquipmentStats(hull,5)+ShipSpecialBonuses(ranger,15);
+                    057=if(kDroid<0) kDroid=0;
+                    058=ShipSpecialBonuses(ranger,15,ShipSpecialBonuses(ranger,15)-kDroid);
+                    059=}
+                    060=if(ShipSlots(ranger,7)>0) {
+                    061=kDef=GetEquipmentStats(hull,7)+ShipSpecialBonuses(ranger,17);
+                    062=if(kDef<0) kDef=0;
+                    063=ShipSpecialBonuses(ranger,17,ShipSpecialBonuses(ranger,17)-kDef);
+                    064=}
+                    065=if(ArtefactTypeInUse(ranger,'FHDAllScan')==0 && ShipSlots(ranger,4)>0) {
+                    066=kScanner=GetEquipmentStats(hull,4)+ShipSpecialBonuses(ranger,14);
+                    067=if(kScanner<0) kScanner=0;
+                    068=ShipSpecialBonuses(ranger,14,ShipSpecialBonuses(ranger,14)-kScanner);
+                    069=}
+                    070=int arfManager=ShipFindCustomShipInfoByType(ranger,'FHDAF_Manager0813');
+                    071=int arfCost=0;
+                    072=if(arfManager>=0) arfCost=ShipCustomShipInfoData(ranger,arfManager,2);
+                    073=kGuns=5-arfCost-GetEquipmentStats(hull,1)-ShipSpecialBonuses(ranger,18);
+                    074=if(kGuns<0) kGuns=0;
+                    075=ShipSpecialBonuses(ranger,18,ShipSpecialBonuses(ranger,18)+kGuns);
+                    076=}
+                    077=ShipCustomShipInfoData(ranger,rSlots,1,rDroid);
+                    078=ShipCustomShipInfoData(ranger,kSlots,1,kGuns);
+                    079=ShipCustomShipInfoData(ranger,kSlots,2,kDroid);
+                    080=ShipCustomShipInfoData(ranger,kSlots,3,kDef);
+                    081=ShipCustomShipInfoData(ranger,kScan,1,kScanner);
+                    082=if(beforeDroid!=ShipSpecialBonuses(ranger,15) || beforeDef!=ShipSpecialBonuses(ranger,17) || beforeScan!=ShipSpecialBonuses(ranger,14) || beforeGuns!=ShipSpecialBonuses(ranger,18)) ShipCalcParam(ranger);
+                    083=int restoreIndex=1;
+                    084=while(restoreIndex<=5) {
+                    085=str restoreSuffix=restoreIndex;
+                    086=str restoreType='FHDOR_Weapon083_'+restoreSuffix;
+                    087=int saved=ShipFindCustomShipInfoByType(ranger,restoreType);
+                    088=if(saved>=0) {
+                    089=int savedID=ShipCustomShipInfoData(ranger,saved,1);
+                    090=if(savedID!=0) {
+                    091=dword oldGun=IdToItem(savedID);
+                    092=if(!oldGun) {
+                    093=int seek=1;
+                    094=while(seek<ShipItems(ranger)) {
+                    095=dword tryGun=ShipItems(ranger,seek);
+                    096=if(tryGun && Id(tryGun)==savedID) oldGun=tryGun;
+                    097=seek=seek+1;
+                    098=}
+                    099=}
+                    100=if(oldGun && ItemType(oldGun)>=50 && ItemType(oldGun)<=68) {
+                    101=int savedMin=ShipCustomShipInfoData(ranger,saved,2);
+                    102=int savedMax=ShipCustomShipInfoData(ranger,saved,3);
+                    103=int nowMin=GetEquipmentStats(oldGun,1);
+                    104=int nowMax=GetEquipmentStats(oldGun,0);
+                    105=if(savedMin>=0 && savedMax>=0 && nowMin>=savedMin && nowMax>=savedMax) {
+                    106=SetEquipmentStats(oldGun,nowMax-savedMax,0);
+                    107=SetEquipmentStats(oldGun,nowMin-savedMin,1);
+                    108=}
+                    109=ShipCustomShipInfoData(ranger,saved,1,0);
+                    110=ShipCustomShipInfoData(ranger,saved,2,0);
+                    111=ShipCustomShipInfoData(ranger,saved,3,0);
+                    112=}
+                    113=}
+                    114=}
+                    115=restoreIndex=restoreIndex+1;
+                    116=}
+                    117=ShipCustomShipInfoData(ranger,manager,1,0);
+                }
+                OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnLeavingForm,t_OnEnteringOtherShip,t_OnReEnteringOtherShip,t_OnNonStandartEqChange,t_OnDropItem,t_OnDropItemFixed,t_OnMovingItemToStorage,t_OnPlayerChangeHull,t_OnPlayerUseMM,t_OnPlayerBuyEq,t_OnItemEquip,t_OnItemDeEquip,t_OnDealingDamage
+            }
+            FHDOR_Weapon083_1 ^{
+                Description=NoShow
+                Icon=0
+                Name=Реактор перегрузки
+            }
+            FHDOR_Weapon083_2 ^{
+                Description=NoShow
+                Icon=0
+                Name=Реактор перегрузки
+            }
+            FHDOR_Weapon083_3 ^{
+                Description=NoShow
+                Icon=0
+                Name=Реактор перегрузки
+            }
+            FHDOR_Weapon083_4 ^{
+                Description=NoShow
+                Icon=0
+                Name=Реактор перегрузки
+            }
+            FHDOR_Weapon083_5 ^{
+                Description=NoShow
+                Icon=0
+                Name=Реактор перегрузки
+            }
+            FHDUS_Generator085 ^{
+                Description=NoShow
+                Icon=0
+                Name=Ультращит
+            }
+            FHDUS_Manager085 ^{
+                Description=NoShow
+                Icon=0
+                Name=Ультращит
+                OnActCode ^{
+                    001=dword ranger=Player();
+                    002=if(!ranger) exit;
+                    003=int manager=ShipFindCustomShipInfoByType(ranger,'FHDUS_Manager085');
+                    004=if(manager<0) exit;
+                    005=if(ShipCustomShipInfoData(ranger,manager,1)>0) exit;
+                    006=ShipCustomShipInfoData(ranger,manager,1,1);
+                    007=int active=ArtefactTypeInUse(ranger,'FHDUltraShield');
+                    008=if(ScriptItemActParam()==-850) { dword excluded=ScriptItemActObject1(); if(excluded && ItemIsInUse(excluded)) active=active-1; }
+                    009=int beforeRadar=ShipSpecialBonuses(ranger,13);
+                    010=int beforeHook=ShipSpecialBonuses(ranger,16);
+                    011=ShipSpecialBonuses(ranger,13,beforeRadar+ShipCustomShipInfoData(ranger,manager,2));
+                    012=ShipSpecialBonuses(ranger,16,beforeHook+ShipCustomShipInfoData(ranger,manager,3));
+                    013=int blockedRadar=0;
+                    014=int blockedHook=0;
+                    015=dword hull=ShipItems(ranger,0);
+                    016=if(active>0 && hull) {
+                    017=if(ShipSlots(ranger,3)>0) {
+                    018=blockedRadar=GetEquipmentStats(hull,3)+ShipSpecialBonuses(ranger,13);
+                    019=if(blockedRadar<0) blockedRadar=0;
+                    020=ShipSpecialBonuses(ranger,13,ShipSpecialBonuses(ranger,13)-blockedRadar);
+                    021=}
+                    022=if(ShipSlots(ranger,6)>0) {
+                    023=blockedHook=GetEquipmentStats(hull,6)+ShipSpecialBonuses(ranger,16);
+                    024=if(blockedHook<0) blockedHook=0;
+                    025=ShipSpecialBonuses(ranger,16,ShipSpecialBonuses(ranger,16)-blockedHook);
+                    026=}
+                    027=}
+                    028=ShipCustomShipInfoData(ranger,manager,2,blockedRadar);
+                    029=ShipCustomShipInfoData(ranger,manager,3,blockedHook);
+                    030=int needCalc=0;
+                    031=if(beforeRadar!=ShipSpecialBonuses(ranger,13) || beforeHook!=ShipSpecialBonuses(ranger,16)) needCalc=1;
+                    032=int state=ShipFindCustomShipInfoByType(ranger,'FHDUS_Generator085');
+                    033=if(state<0) { ShipAddCustomShipInfo(ranger,'FHDUS_Generator085','NoShow'); state=ShipFindCustomShipInfoByType(ranger,'FHDUS_Generator085'); }
+                    034=int savedID=ShipCustomShipInfoData(ranger,state,1);
+                    035=if(savedID>0) {
+                    036=dword previous=0;
+                    037=int i=1;
+                    038=while(i<ShipItems(ranger)) { dword item=ShipItems(ranger,i); if(item && Id(item)==savedID) { previous=item; break; } i=i+1; }
+                    039=if(!previous) previous=IdToItem(savedID);
+                    040=if(previous) {
+                    041=int original=GetEquipmentStats(previous)-ShipCustomShipInfoData(ranger,state,2);
+                    042=if(original<0) original=0;
+                    043=SetEquipmentStats(previous,original);
+                    044=needCalc=1;
+                    045=}
+                    046=ShipCustomShipInfoData(ranger,state,1,0);
+                    047=ShipCustomShipInfoData(ranger,state,2,0);
+                    048=}
+                    049=dword leaving=0;
+                    050=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnDropItem) || ScriptItemActionType(t_OnDropItemFixed) || ScriptItemActionType(t_OnMovingItemToStorage)) leaving=ScriptItemActObject1();
+                    051=if(active>0) {
+                    052=dword generator=ShipEqInSlot(ranger,t_DefGenerator);
+                    053=if(generator && generator!=leaving && ItemIsInUse(generator)) {
+                    054=int strength=GetEquipmentStats(generator);
+                    055=int doubled=strength*2;
+                    056=if(doubled>99) doubled=99;
+                    057=if(doubled<strength) doubled=strength;
+                    058=ShipCustomShipInfoData(ranger,state,1,Id(generator));
+                    059=ShipCustomShipInfoData(ranger,state,2,doubled-strength);
+                    060=SetEquipmentStats(generator,doubled);
+                    061=needCalc=1;
+                    062=}
+                    063=}
+                    064=if(needCalc) ShipCalcParam(ranger);
+                    065=ShipCustomShipInfoData(ranger,manager,1,0);
+                }
+                OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnLeavingForm,t_OnEnteringOtherShip,t_OnReEnteringOtherShip,t_OnNonStandartEqChange,t_OnDropItem,t_OnDropItemFixed,t_OnMovingItemToStorage,t_OnPlayerChangeHull,t_OnPlayerUseMM,t_OnPlayerBuyEq,t_OnItemEquip,t_OnItemDeEquip
+            }
+        }
+    }
+}

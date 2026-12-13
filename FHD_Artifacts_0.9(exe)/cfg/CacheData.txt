@@ -1,0 +1,47 @@
+Bm ~{
+    Effect ~{
+        FHDTimeStone=Mods\FHD_MODS\FHD_Artifacts\DATA\Effect\FHDTimeStone.gai
+    }
+    Items ~{
+        2FHDAllScan_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDAllScan_ab.gi
+        2FHDAllScan_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDAllScan.gi
+        2FHDArmorConverter_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDArmorConverter_ab.gi
+        2FHDArmorConverter_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDArmorConverter.gi
+        2FHDArtefactov_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDArtefactor_ab.gi
+        2FHDArtefactov_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDArtefactor.gi
+        2FHDComputer_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDComputer_ab.gi
+        2FHDComputer_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDComputer.gi
+        2FHDCreator_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDCreator_ab.gi
+        2FHDCreator_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDCreator.gi
+        2FHDDarkContract_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDDarkContract_ab.gi
+        2FHDDarkContract_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDDarkContract.gi
+        2FHDDiplomaticMask_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDDiplomaticMask_ab.gi
+        2FHDDiplomaticMask_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDDiplomaticMask.gi
+        2FHDEMPParasite_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDEMPParasite_ab.gi
+        2FHDEMPParasite_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDEMPParasite.gi
+        2FHDGravityColossus_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDGravityColossus_ab.gi
+        2FHDGravityColossus_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDGravityColossus.gi
+        2FHDHyperCache_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDHyperCache_ab.gi
+        2FHDHyperCache_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDHyperCache.gi
+        2FHDKamikaze_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDKamikaze_ab.gi
+        2FHDKamikaze_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDKamikaze.gi
+        2FHDMicroExtractor_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDMicroExtractor_ab.gi
+        2FHDMicroExtractor_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDMicroExtractor.gi
+        2FHDOverloadReactor_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDOverloadReactor_ab.gi
+        2FHDOverloadReactor_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDOverloadReactor.gi
+        2FHDPirateContract_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDPirateContract_ab.gi
+        2FHDPirateContract_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDPirateContract.gi
+        2FHDRocketMirror_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDRocketMirror_ab.gi
+        2FHDRocketMirror_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDRocketMirror.gi
+        2FHDSmartMagnet_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDSmartMagnet_ab.gi
+        2FHDSmartMagnet_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDSmartMagnet.gi
+        2FHDSpacePredator_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDSpacePredator_ab.gi
+        2FHDSpacePredator_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDSpacePredator.gi
+        2FHDTimeStone_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDTimeStone_ab.gi
+        2FHDTimeStone_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDTimeStone.gi
+        2FHDTradeOracle_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDTradeOracle_ab.gi
+        2FHDTradeOracle_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDTradeOracle.gi
+        2FHDUltraShield_ab=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDUltraShield_ab.gi
+        2FHDUltraShield_s=Mods\FHD_MODS\FHD_Artifacts\DATA\Items\2ArtFHDUltraShield.gi
+    }
+}
