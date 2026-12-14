@@ -133,6 +133,823 @@ Data ^{
     }
 }
 ML ^{
+    CfgSettings ~{
+        OnEnterCode ^{
+            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.PositionTab'));
+        }
+        Panel ~{
+            Panel ~{
+                Panel ~{
+                }
+                Panel ~{
+                }
+                Panel ~{
+                    Active=False
+                    MouseBlocking=False
+                    Name=FHD_SU_Panel
+                    Pos=237,107,-15
+                    Size=430,1200
+                    Label ~{
+                        Color=255,220,120
+                        Font=Font.2Ranger
+                        Name=FHD_SU_Title
+                        Pos=18,6,-2
+                        Size=390,22
+                        Text=FHD_SafeUninstall.UI.Title
+                    }
+                    Label ~{
+                        Color=190,215,235
+                        Font=Font.2Small
+                        Name=FHD_SU_Hint
+                        Pos=18,28,-2
+                        Size=390,20
+                        Text=FHD_SafeUninstall.UI.ReadyHint
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_PageState
+                        Pos=0,0,-1
+                        Size=1,1
+                        Text=0
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl1
+                        Pos=18,56,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod1
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',1);
+                        }
+                        Pos=252,52,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl2
+                        Pos=18,91,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod2
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',2);
+                        }
+                        Pos=252,87,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl3
+                        Pos=18,126,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod3
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',3);
+                        }
+                        Pos=252,122,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl4
+                        Pos=18,161,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod4
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',4);
+                        }
+                        Pos=252,157,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl5
+                        Pos=18,196,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod5
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',5);
+                        }
+                        Pos=252,192,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl6
+                        Pos=18,231,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod6
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',6);
+                        }
+                        Pos=252,227,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl7
+                        Pos=18,266,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod7
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',7);
+                        }
+                        Pos=252,262,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl8
+                        Pos=18,301,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod8
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',8);
+                        }
+                        Pos=252,297,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl9
+                        Pos=18,336,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod9
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',9);
+                        }
+                        Pos=252,332,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl10
+                        Pos=18,371,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod10
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',10);
+                        }
+                        Pos=252,367,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl11
+                        Pos=18,406,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod11
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',11);
+                        }
+                        Pos=252,402,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl12
+                        Pos=18,441,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod12
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',12);
+                        }
+                        Pos=252,437,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl13
+                        Pos=18,476,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod13
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',13);
+                        }
+                        Pos=252,472,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl14
+                        Pos=18,511,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod14
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',14);
+                        }
+                        Pos=252,507,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl15
+                        Pos=18,546,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod15
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',15);
+                        }
+                        Pos=252,542,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl16
+                        Pos=18,581,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod16
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',16);
+                        }
+                        Pos=252,577,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl17
+                        Pos=18,616,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod17
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',17);
+                        }
+                        Pos=252,612,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl18
+                        Pos=18,651,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod18
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',18);
+                        }
+                        Pos=252,647,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl19
+                        Pos=18,686,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod19
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',19);
+                        }
+                        Pos=252,682,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl20
+                        Pos=18,721,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod20
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',20);
+                        }
+                        Pos=252,717,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl21
+                        Pos=18,756,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod21
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',21);
+                        }
+                        Pos=252,752,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl22
+                        Pos=18,791,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod22
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',22);
+                        }
+                        Pos=252,787,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl23
+                        Pos=18,826,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod23
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',23);
+                        }
+                        Pos=252,822,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl24
+                        Pos=18,861,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod24
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',24);
+                        }
+                        Pos=252,857,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Color=255,255,255
+                        Font=Font.2Small
+                        Name=FHD_SU_ModLbl25
+                        Pos=18,896,-2
+                        Size=224,20
+                        Text=
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.BtnCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Mod25
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RunButton'),'btn',25);
+                        }
+                        Pos=252,892,-2
+                        Size=124,25
+                    }
+                }
+                Panel ~{
+                    Active=True
+                    MouseBlocking=False
+                    Name=FHD_SU_TabBar
+                    Pos=69,581,-12
+                    PosAutoCorrection=True
+                    PosAutoCorrectionXCoef=0.0
+                    PosAutoCorrectionYCoef=1.0
+                    Size=124,25
+                    GraphButton ~{
+                        Caption=FHD_SafeUninstall.UI.TabCaption
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Tab
+                        OnPressCode ^{
+                            0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.OpenPanel'));
+                        }
+                        Pos=0,0,-1
+                        Size=124,25
+                    }
+                    Image ~{
+                        Active=False
+                        Image=GI,Bm.FormOptions2.2PageD
+                        Name=FHD_SU_TabActive
+                        Pos=0,0,-2
+                        Size=124,25
+                    }
+                    Label ~{
+                        Active=False
+                        Align=Center
+                        Color=255,255,255
+                        Font=Font.2Ranger
+                        Name=FHD_SU_TabActiveLbl
+                        Pos=0,3,-3
+                        Size=124,20
+                        Text=FHD_SafeUninstall.UI.TabCaption
+                    }
+                }
+                Panel ~{
+                    Active=False
+                    MouseBlocking=False
+                    Name=FHD_SU_Footer
+                    Pos=237,519,-15
+                    PosAutoCorrection=True
+                    PosAutoCorrectionXCoef=0.0
+                    PosAutoCorrectionYCoef=1.0
+                    Size=430,100
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.PrevBtn
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Prev
+                        OnPressCode ^{
+                            0000=int fsu_p=0;str fsu_ps=InterfaceText('CfgSettings','FHD_SU_PageState');if(fsu_ps!='') fsu_p=0+fsu_ps;
+                            0001=if(fsu_p>0) fsu_p=fsu_p-1;InterfaceText('CfgSettings','FHD_SU_PageState',''+fsu_p);
+                            0002=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RenderPage'));
+                        }
+                        Pos=18,0,-2
+                        Size=46,25
+                    }
+                    GraphButton ~{
+                        Active=False
+                        Caption=FHD_SafeUninstall.UI.NextBtn
+                        ColorA=255,255,255
+                        ColorD=255,255,255
+                        ColorN=210,235,255
+                        Font=Font.2Ranger
+                        ImageA=GI,Bm.FormOptions2.2PageA
+                        ImageD=GI,Bm.FormOptions2.2PageD
+                        ImageN=GI,Bm.FormOptions2.2PageN
+                        Name=FHD_SU_Next
+                        OnPressCode ^{
+                            0000=int fsu_p=0;str fsu_ps=InterfaceText('CfgSettings','FHD_SU_PageState');if(fsu_ps!='') fsu_p=0+fsu_ps;
+                            0001=fsu_p=fsu_p+1;InterfaceText('CfgSettings','FHD_SU_PageState',''+fsu_p);
+                            0002=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RenderPage'));
+                        }
+                        Pos=70,0,-2
+                        Size=46,25
+                    }
+                    Label ~{
+                        Color=170,255,170
+                        Font=Font.2Small
+                        Name=FHD_SU_Status
+                        Pos=18,32,-2
+                        Size=360,68
+                        Text=
+                    }
+                }
+                Panel ~{
+                    Active=False
+                    MouseBlocking=False
+                    MouseBlockingTest=True
+                    Name=FHD_SU_CloseLeft
+                    OnMouseEnterCode ^{
+                        0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.ClosePanel'));
+                    }
+                    Pos=69,157,-4
+                    Size=124,270
+                }
+                Panel ~{
+                    Active=False
+                    MouseBlocking=False
+                    MouseBlockingTest=True
+                    Name=FHD_SU_CloseTop
+                    OnMouseEnterCode ^{
+                        0000=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.ClosePanel'));
+                    }
+                    Pos=62,5,-4
+                    Size=620,76
+                }
+            }
+        }
+    }
+
     GoodsShop ^{
         Panel ^{
             Panel ^{

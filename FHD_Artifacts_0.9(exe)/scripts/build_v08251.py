@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_fhd_artifacts as bfa
 import durability_patch as dp
+import safe_uninstall_patch as sup
 
 VERSION = "0.9"
 
@@ -23,7 +24,7 @@ MODULE_INFO_08251 = (
     "SmallDescription=<color=0,132,15>Артефакты (FHDNative)</color>\r\n"
     f"SmallDescription=<color=255,215,0>ver.{VERSION}</color>\r\n"
     "SmallDescription=Добавляет в игру 20 уникальных артефактов.\r\n"
-    "FullDescription=Добавляет в игру 20 артефактов разного типа: 1-Осколок вечности, 2-Всесканер, 3-Ракетный отражатель, 4-Электромагнитный паразит, 5-Умный магнит, 6-Микромодульный экстрактор, 7-Торговый оракул, 8-Пиратский контрактор, 9-Гиперпространственный тайник, 10-Дипломатическая маска, 11-Броневой преобразователь, 12-Пространственный хищник, 13-Гравитационный колосс, 14-Тёмный контракт, 15-Камикадзе, 16-Ультращит, 17-Реактор перегрузки, 18-Создатель, 19-Вычислитель, 20-Артефакторий.\r\n"
+    "FullDescription=Добавляет в игру 20 артефактов разного типа: 1-Осколок вечности, 2-Всесканер, 3-Ракетный отражатель, 4-Электромагнитный паразит, 5-Умный магнит, 6-Микромодульный экстрактор, 7-Торговый оракул, 8-Пиратский контрактор, 9-Гиперпространственный тайник, 10-Дипломатическая маска, 11-Броневой преобразователь, 12-Пространственный хищник, 13-Гравитационный колосс, 14-Тёмный контракт, 15-Камикадзе, 16-Ультращит, 17-Реактор перегрузки, 18-Создатель, 19-Вычислитель, 20-Артефакторий. Этот мод можно безопасно отключить в настройках игры в разделе «FHD ОТКЛЮЧИТЬ», следуя инструкции в разделе.\r\n"
     "FullDescription=<color=0,132,15>Установка:</color> Mods\\FHD_MODS\\FHD_Artifacts\r\n"
     "SmallDescription=------------------------------------  <color=0,200,255>ENG</color>  ----------------------------------------\r\n"
     "FullDescription=------------------------------------  <color=0,200,255>ENG</color>  ----------------------------------------\r\n"
@@ -31,7 +32,7 @@ MODULE_INFO_08251 = (
     "SmallDescription=<color=0,132,15>Artifacts (FHDNative)</color>\r\n"
     f"SmallDescription=<color=255,215,0>ver.{VERSION}</color>\r\n"
     "SmallDescription=Adds 20 unique artifacts to the game.\r\n"
-    "FullDescription=Adds 20 different types of artifacts to the game: 1 - Shard of Eternity, 2 - Omni-Scanner, 3 - Missile Deflector, 4 - Electromagnetic Parasite, 5 - Smart Magnet, 6 - Micromodule Extractor, 7 - Trade Oracle, 8 - Pirate Contractor, 9 - Hyperspace Cache, 10 - Diplomatic Mask, 11 - Armor Converter, 12 - Spatial Predator, 13 - Gravitational Colossus, 14 - Dark Contract, 15 - Kamikaze, 16 - Ultrashield, 17 - Overload Reactor, 18 - Creator, 19 - Computer, 20 - Artefactorium.\r\n"
+    "FullDescription=Adds 20 different types of artifacts to the game: 1 - Shard of Eternity, 2 - Omni-Scanner, 3 - Missile Deflector, 4 - Electromagnetic Parasite, 5 - Smart Magnet, 6 - Micromodule Extractor, 7 - Trade Oracle, 8 - Pirate Contractor, 9 - Hyperspace Cache, 10 - Diplomatic Mask, 11 - Armor Converter, 12 - Spatial Predator, 13 - Gravitational Colossus, 14 - Dark Contract, 15 - Kamikaze, 16 - Ultrashield, 17 - Overload Reactor, 18 - Creator, 19 - Computer, 20 - Artefactorium. This mod can be safely uninstalled in the game Settings under the \"FHD Uninstall\" section by following the instructions there.\r\n"
     "FullDescription=<color=0,132,15>Installation:</color> Mods\\FHD_MODS\\FHD_Artifacts\r\n"
 )
 
@@ -94,7 +95,7 @@ def main():
             shutil.rmtree(d)
 
     # 1. Build Main.txt with !ItemIsBroken guards
-    main_txt = dp.apply_main_durability_guards(bfa.build_main_txt())
+    main_txt = sup.inject_ml_cfgsettings(dp.apply_main_durability_guards(bfa.build_main_txt()))
     bfa.validate_rscript_text(main_txt, "Main.txt")
 
     # 2. Build Rus & Eng Lang trees and apply race-dependent durability system
@@ -112,14 +113,16 @@ def main():
     audit_all_20(rus_root, "Rus/Lang.dat")
     audit_all_20(eng_root, "Eng/Lang.dat")
 
-    rus_txt = dp.serialize_blockpar_text(rus_root)
-    eng_txt = dp.serialize_blockpar_text(eng_root)
+    rus_txt = dp.serialize_blockpar_text(rus_root) + "\n" + sup.build_lang_safe_uninstall_block("rus")
+    eng_txt = dp.serialize_blockpar_text(eng_root) + "\n" + sup.build_lang_safe_uninstall_block("eng")
 
     bfa.validate_rscript_text(rus_txt, "Rus/Lang.txt")
     bfa.validate_rscript_text(eng_txt, "Eng/Lang.txt")
 
     # 3. Encode DATs & verify round-trip CRC32 + binary structure
     main_root = bfa.parse_blockpar_text(main_txt)
+    rus_root = bfa.parse_blockpar_text(rus_txt)
+    eng_root = bfa.parse_blockpar_text(eng_txt)
     main_dat = bfa.encrypt_dat_unsigned(bfa.encode_blockpar_binary(main_root))
     rus_dat = bfa.encrypt_dat_unsigned(bfa.encode_blockpar_binary(rus_root))
     eng_dat = bfa.encrypt_dat_unsigned(bfa.encode_blockpar_binary(eng_root))
@@ -177,6 +180,7 @@ def main():
     Path(src_stage_dir, "docs", f"FHD_Artifacts_{VERSION}_Документация.txt").write_text(doc, encoding="utf-8")
     shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_fhd_artifacts.py"), os.path.join(src_stage_dir, "scripts", "build_fhd_artifacts.py"))
     shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "durability_patch.py"), os.path.join(src_stage_dir, "scripts", "durability_patch.py"))
+    shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "safe_uninstall_patch.py"), os.path.join(src_stage_dir, "scripts", "safe_uninstall_patch.py"))
     shutil.copy2(os.path.abspath(__file__), os.path.join(src_stage_dir, "scripts", "build_v08251.py"))
     Path(src_stage_dir, "README.md").write_text(
         f"# FHD_Artifacts v{VERSION} (Space Rangers HD: A War Apart)\n\n"

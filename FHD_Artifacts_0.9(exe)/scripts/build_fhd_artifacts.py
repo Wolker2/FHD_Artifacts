@@ -101,9 +101,10 @@ def encode_blockpar_binary(root: BPNode) -> bytes:
             run_len = j - i
             for k in range(run_len):
                 ch = children[i + k]
-                idx = k
-                unk = run_len if k == 0 else 0
-                buf.extend(struct.pack("<II", idx, unk))
+                if node.sorted_flag:
+                    idx = k
+                    unk = run_len if k == 0 else 0
+                    buf.extend(struct.pack("<II", idx, unk))
                 if ch.is_block:
                     buf.append(2)
                     write_wstr(ch.name)
@@ -176,11 +177,12 @@ def verify_dat_roundtrip(dat_bytes: bytes, key: int = KEY_BLOCKPAR) -> int:
         return s_out
 
     def walk():
-        _srt = u8()
+        srt = u8()
         cnt = u32()
         for _ in range(cnt):
-            _idx = u32()
-            _unk = u32()
+            if srt:
+                _idx = u32()
+                _unk = u32()
             t = u8()
             _name = wstr()
             if t == 1:
