@@ -19,8 +19,8 @@ Artefacts ^{
                 010=while(i<ShipArts(player)) { if(ShipArts(player,i)==art) owned=1; i=i+1; }
                 011=if(!owned) exit;
                 012=int installed=ItemIsInUse(art);
-                013=if(ItemIsBroken(art)) { installed=0; ending=1; }
-                014=int ending=0;
+                013=int ending=0;
+                014=if(ItemIsBroken(art)) { installed=0; ending=1; }
                 015=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) { installed=0; ending=1; }
                 016=int changed=0;
                 017=int applied=CustomArtData(art,1);
@@ -151,7 +151,7 @@ Artefacts ^{
                 033=}
                 034=}
                 035=}
-                036=exit;
+                036=if(!ItemIsBroken(artifact)) exit;
                 037=}
                 038=int enabled=ItemIsInUse(artifact);
                 039=if(ItemIsBroken(artifact)) enabled=0;
@@ -217,7 +217,7 @@ Artefacts ^{
                 099=}
                 100=if(recalculated) ShipCalcParam(ranger);
             }
-            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnStep,t_OnReEnteringForm,t_OnItemDestroy,t_OnTakingDamage
+            OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnStep,t_OnReEnteringForm,t_OnItemDestroy,t_OnTakingDamage,t_OnPlayerChangeHull
             Size=7
             Text=Изменяет молекулярную решётку обшивки корабля, повышая её стойкость. Увеличивает прочность корпуса на 40%, но утяжеляет корабль на 60%.<TextData3>
             Broken=(broken)
@@ -688,30 +688,31 @@ Artefacts ^{
             OnActCode ^{
                 001=dword contract=CurItem();
                 002=dword ranger=Player();
-                003=if(!contract || !ranger || !ItemIsInUse(contract)) exit;
-                004=if(ScriptItemActShip() && ScriptItemActShip()!=ranger) exit;
-                005=int eventType=ScriptItemActionType();
-                006=if(eventType==4) {
-                007=dword victim=ScriptItemActObject1();
-                008=if(!victim || victim==ranger) exit;
-                009=if(CustomArtData(contract,1)==0) {
-                010=CustomArtData(contract,1,1);
-                011=CustomArtData(contract,2,GetShipExpByType(ranger));
-                012=CustomArtData(contract,3,ShipFreeExp(ranger));
-                013=}
-                014=exit;
-                015=}
-                016=if(eventType==0 && CustomArtData(contract,1)==1) {
-                017=int before=CustomArtData(contract,2);
-                018=int after=GetShipExpByType(ranger);
-                019=int earned=after-before;
-                020=if(earned>0) ShipFreeExp(ranger,ShipFreeExp(ranger)+earned);
-                021=CustomArtData(contract,1,0);
-                022=CustomArtData(contract,2,0);
-                023=CustomArtData(contract,3,0);
-                024=}
+                003=if(!contract || !ranger) exit;
+                004=if(ScriptItemActionType(t_OnItemDeEquip) || !ItemIsInUse(contract)) { CustomArtData(contract,1,0); CustomArtData(contract,2,0); CustomArtData(contract,3,0); exit; }
+                005=if(ScriptItemActShip() && ScriptItemActShip()!=ranger) exit;
+                006=int eventType=ScriptItemActionType();
+                007=if(eventType==4) {
+                008=dword victim=ScriptItemActObject1();
+                009=if(!victim || victim==ranger) exit;
+                010=if(CustomArtData(contract,1)==0) {
+                011=CustomArtData(contract,1,1);
+                012=CustomArtData(contract,2,GetShipExpByType(ranger));
+                013=CustomArtData(contract,3,ShipFreeExp(ranger));
+                014=}
+                015=exit;
+                016=}
+                017=if(eventType==0 && CustomArtData(contract,1)==1) {
+                018=int before=CustomArtData(contract,2);
+                019=int after=GetShipExpByType(ranger);
+                020=int earned=after-before;
+                021=if(earned>0) ShipFreeExp(ranger,ShipFreeExp(ranger)+earned);
+                022=CustomArtData(contract,1,0);
+                023=CustomArtData(contract,2,0);
+                024=CustomArtData(contract,3,0);
+                025=}
             }
-            OnActCodeTypes=t_OnDealingFatalDamage,t_OnStep
+            OnActCodeTypes=t_OnDealingFatalDamage,t_OnStep,t_OnItemDeEquip
             OnUseCode ^{
                 001=dword usedContract=CurItem();
                 002=dword contractPilot=Player();
@@ -994,25 +995,28 @@ Artefacts ^{
                 092=int currentJumpRange=ShipJump(ranger);
                 093=if(currentJumpRange>15 || (currentJumpBonus!=0 && currentJumpRange<15)) {
                 094=if(currentJumpBonus!=0) ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)-currentJumpBonus);
-                095=int unmodifiedJump=ShipJump(ranger);
-                096=int freshJumpBonus=0;
-                097=if(unmodifiedJump>15) {
-                098=freshJumpBonus=15-unmodifiedJump;
-                099=ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)+freshJumpBonus);
-                100=int boundedJump=ShipJump(ranger);
-                101=int iter=0;
-                102=while(boundedJump>15 && iter<50) {
-                103=ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)-1);
-                104=freshJumpBonus=freshJumpBonus-1;
-                105=boundedJump=ShipJump(ranger);
-                106=iter=iter+1;
-                107=}
-                108=}
-                109=CustomArtData(artifact,3,freshJumpBonus);
-                110=recalculated=1;
+                095=ShipCalcParam(ranger);
+                096=int unmodifiedJump=ShipJump(ranger);
+                097=int freshJumpBonus=0;
+                098=if(unmodifiedJump>15) {
+                099=freshJumpBonus=15-unmodifiedJump;
+                100=ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)+freshJumpBonus);
+                101=ShipCalcParam(ranger);
+                102=int boundedJump=ShipJump(ranger);
+                103=int iter=0;
+                104=while(boundedJump>15 && iter<50) {
+                105=ShipSpecialBonuses(ranger,3,ShipSpecialBonuses(ranger,3)-1);
+                106=ShipCalcParam(ranger);
+                107=freshJumpBonus=freshJumpBonus-1;
+                108=boundedJump=ShipJump(ranger);
+                109=iter=iter+1;
+                110=}
                 111=}
-                112=}
-                113=if(recalculated) ShipCalcParam(ranger);
+                112=CustomArtData(artifact,3,freshJumpBonus);
+                113=recalculated=1;
+                114=}
+                115=}
+                116=if(recalculated) ShipCalcParam(ranger);
             }
             OnActCodeTypes=t_OnItemEquip,t_OnItemDeEquip,t_OnStep,t_OnReEnteringForm,t_OnItemDestroy
             Size=8
@@ -1116,30 +1120,30 @@ Artefacts ^{
                 001=dword artifact=CurItem();
                 002=dword ranger=Player();
                 003=if(!artifact || !ranger) exit;
-                004=if(ScriptItemActionType(t_OnShowingItemInfo)) {
-                005=str fhdArtifactInfo='<color=0,220,110>Бонус при попадании: Камикадзе: +100%</color>. ';
-                006=if(ScriptItemActionType(t_OnWeaponShot)) {
-                007=if(artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
-                008=if(artifact && !ItemIsBroken(artifact)) {
-                009=int fhdWearRace=ItemOwner(artifact);
-                010=int fhdWearCh=15;
-                011=if(fhdWearRace==0) fhdWearCh=25;
-                012=else if(fhdWearRace==1) fhdWearCh=20;
-                013=else if(fhdWearRace==3) fhdWearCh=11;
-                014=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=8;
-                015=int fhdWearTech=ShipSkill(ranger,2);
-                016=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
-                017=if(fhdWearCh<2) fhdWearCh=2;
-                018=if(Rnd(1,100)<=fhdWearCh) {
-                019=int fhdNewDur=ItemDurability(artifact)-1;
-                020=if(fhdNewDur<0) fhdNewDur=0;
-                021=ItemDurability(artifact,fhdNewDur);
-                022=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDKamikaze.BrokenInUse'));
+                004=if(ScriptItemActionType(t_OnWeaponShot)) {
+                005=if(artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
+                006=if(artifact && !ItemIsBroken(artifact)) {
+                007=int fhdWearRace=ItemOwner(artifact);
+                008=int fhdWearCh=15;
+                009=if(fhdWearRace==0) fhdWearCh=25;
+                010=else if(fhdWearRace==1) fhdWearCh=20;
+                011=else if(fhdWearRace==3) fhdWearCh=11;
+                012=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=8;
+                013=int fhdWearTech=ShipSkill(ranger,2);
+                014=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                015=if(fhdWearCh<2) fhdWearCh=2;
+                016=if(Rnd(1,100)<=fhdWearCh) {
+                017=int fhdNewDur=ItemDurability(artifact)-1;
+                018=if(fhdNewDur<0) fhdNewDur=0;
+                019=ItemDurability(artifact,fhdNewDur);
+                020=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDKamikaze.BrokenInUse'));
+                021=}
+                022=}
                 023=}
-                024=}
+                024=exit;
                 025=}
-                026=exit;
-                027=}
+                026=if(ScriptItemActionType(t_OnShowingItemInfo)) {
+                027=str fhdArtifactInfo='<color=0,220,110>Бонус при попадании: Камикадзе: +100%</color>. ';
                 028=if(!ItemIsInUse(artifact)) {
                 029=CustomArtTextData(artifact,1,fhdArtifactInfo+'Артефакт не установлен — эффект отключён.');
                 030=exit;
@@ -1256,21 +1260,22 @@ Artefacts ^{
                 044=if(Rnd(1,100)<=chance) preserved=1;
                 045=dword recovered=0;
                 046=if(preserved) recovered=CreateMM(module_index);
-                047=ModuleToEquipment(-1,equipment);
-                048=if(recovered) AddItemToShip(ship,recovered);
-                049=if(ShipFindCustomShipInfoByType(ship,'FHDME_Manager0825')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship);
-                050=if(recovered) MessageBox('Микромодуль извлечён и помещён в трюм. Использованный экстрактор разрушен.');
-                051=else MessageBox('Микромодуль потерян во время извлечения. Использованный экстрактор разрушен.');
-                052=ScriptItemActParam(1);
-                053=exit;
-                054=}
-                055=int owned=0;
-                056=int mi=0;
-                057=while(mi<ShipArts(ship)) { if(ShipArts(ship,mi)==used) owned=1; mi=mi+1; }
-                058=if(!owned) exit;
-                059=if(ShipFindCustomShipInfoByType(ship,'FHDME_Manager0825')<0) ShipAddCustomShipInfo(ship,'FHDME_Manager0825','NoShow');
-                060=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship,used,0,-825);
-                061=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship);
+                047=if(ShipFindCustomShipInfoByType(ship,'FHDME_Manager0825')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship,equipment,0,-826);
+                048=ModuleToEquipment(-1,equipment);
+                049=if(recovered) AddItemToShip(ship,recovered);
+                050=if(ShipFindCustomShipInfoByType(ship,'FHDME_Manager0825')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship);
+                051=if(recovered) MessageBox('Микромодуль извлечён и помещён в трюм. Использованный экстрактор разрушен.');
+                052=else MessageBox('Микромодуль потерян во время извлечения. Использованный экстрактор разрушен.');
+                053=ScriptItemActParam(1);
+                054=exit;
+                055=}
+                056=int owned=0;
+                057=int mi=0;
+                058=while(mi<ShipArts(ship)) { if(ShipArts(ship,mi)==used) owned=1; mi=mi+1; }
+                059=if(!owned) exit;
+                060=if(ShipFindCustomShipInfoByType(ship,'FHDME_Manager0825')<0) ShipAddCustomShipInfo(ship,'FHDME_Manager0825','NoShow');
+                061=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship,used,0,-825);
+                062=else CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',ship);
             }
             OnActCodeTypes=t_OnAnotherItem,t_OnItemEquip,t_OnItemDeEquip,t_OnItemDestroy,t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnNonStandartEqChange,t_OnPlayerChangeHull,t_OnPlayerUseMM
             Size=3
@@ -1289,30 +1294,30 @@ Artefacts ^{
                 001=dword artifact=CurItem();
                 002=dword ranger=Player();
                 003=if(!artifact || !ranger) exit;
-                004=if(ScriptItemActionType(t_OnShowingItemInfo)) {
-                005=str fhdArtifactInfo='<color=0,220,110>Бонус при попадании: Реактор: +30%</color>. ';
-                006=if(ScriptItemActionType(t_OnWeaponShot)) {
-                007=if(artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
-                008=if(artifact && !ItemIsBroken(artifact)) {
-                009=int fhdWearRace=ItemOwner(artifact);
-                010=int fhdWearCh=12;
-                011=if(fhdWearRace==0) fhdWearCh=20;
-                012=else if(fhdWearRace==1) fhdWearCh=16;
-                013=else if(fhdWearRace==3) fhdWearCh=9;
-                014=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=6;
-                015=int fhdWearTech=ShipSkill(ranger,2);
-                016=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
-                017=if(fhdWearCh<2) fhdWearCh=2;
-                018=if(Rnd(1,100)<=fhdWearCh) {
-                019=int fhdNewDur=ItemDurability(artifact)-1;
-                020=if(fhdNewDur<0) fhdNewDur=0;
-                021=ItemDurability(artifact,fhdNewDur);
-                022=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDOverloadReactor.BrokenInUse'));
+                004=if(ScriptItemActionType(t_OnWeaponShot)) {
+                005=if(artifact && ItemIsInUse(artifact) && !ItemIsBroken(artifact)) {
+                006=if(artifact && !ItemIsBroken(artifact)) {
+                007=int fhdWearRace=ItemOwner(artifact);
+                008=int fhdWearCh=12;
+                009=if(fhdWearRace==0) fhdWearCh=20;
+                010=else if(fhdWearRace==1) fhdWearCh=16;
+                011=else if(fhdWearRace==3) fhdWearCh=9;
+                012=else if(fhdWearRace==4 || fhdWearRace==6) fhdWearCh=6;
+                013=int fhdWearTech=ShipSkill(ranger,2);
+                014=if(fhdWearTech>0) fhdWearCh=(fhdWearCh*10)/(10+fhdWearTech*2);
+                015=if(fhdWearCh<2) fhdWearCh=2;
+                016=if(Rnd(1,100)<=fhdWearCh) {
+                017=int fhdNewDur=ItemDurability(artifact)-1;
+                018=if(fhdNewDur<0) fhdNewDur=0;
+                019=ItemDurability(artifact,fhdNewDur);
+                020=if(ItemIsBroken(artifact)) Ether(8,'',CT('Artefacts.CustomArtefacts.FHDOverloadReactor.BrokenInUse'));
+                021=}
+                022=}
                 023=}
-                024=}
+                024=exit;
                 025=}
-                026=exit;
-                027=}
+                026=if(ScriptItemActionType(t_OnShowingItemInfo)) {
+                027=str fhdArtifactInfo='<color=0,220,110>Бонус при попадании: Реактор: +30%</color>. ';
                 028=if(!ItemIsInUse(artifact)) {
                 029=CustomArtTextData(artifact,1,fhdArtifactInfo+'Артефакт не установлен — эффект отключён.');
                 030=exit;
@@ -1876,7 +1881,7 @@ Artefacts ^{
                 021=}
                 022=}
                 023=}
-                024=exit;
+                024=if(ItemIsBroken(artifact)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDUS_Manager085',ranger,artifact,0,-850); exit;
                 025=}
                 026=if(ItemIsBroken(artifact)) { CreateActCodeEvent(t_OnNonStandartEqChange,'FHDUS_Manager085',ranger,artifact,0,-850); exit; }
                 027=int owned=0;
@@ -2461,84 +2466,150 @@ ShipInfo ^{
                     005=if(ShipCustomShipInfoData(ranger,manager,1)>0) exit;
                     006=ShipCustomShipInfoData(ranger,manager,1,1);
                     007=int changed=0;
-                    008=int k=1;
-                    009=while(k<=12) {
-                    010=str ks=k;
-                    011=str sname='FHDME_Slot0825_'+ks;
-                    012=int sidx=ShipFindCustomShipInfoByType(ranger,sname);
-                    013=if(sidx>=0) {
-                    014=int savedId=ShipCustomShipInfoData(ranger,sidx,1);
-                    015=if(savedId>0) {
-                    016=int d0=ShipCustomShipInfoData(ranger,sidx,2);
-                    017=int d1=ShipCustomShipInfoData(ranger,sidx,3);
-                    018=dword prev=0;
-                    019=int pi=1;
-                    020=while(pi<ShipItems(ranger)) { dword pit=ShipItems(ranger,pi); if(pit && Id(pit)==savedId) { prev=pit; break; } pi=pi+1; }
-                    021=if(!prev) prev=IdToItem(savedId);
-                    022=if(prev) {
-                    023=if(d0>0) { int cur0=GetEquipmentStats(prev,0)-d0; if(cur0<1) cur0=1; SetEquipmentStats(prev,cur0,0); changed=1; }
-                    024=if(d1>0) { int cur1=GetEquipmentStats(prev,1)-d1; if(cur1<1) cur1=1; SetEquipmentStats(prev,cur1,1); changed=1; }
-                    025=}
-                    026=ShipCustomShipInfoData(ranger,sidx,1,0);
-                    027=ShipCustomShipInfoData(ranger,sidx,2,0);
-                    028=ShipCustomShipInfoData(ranger,sidx,3,0);
-                    029=}
-                    030=}
-                    031=k=k+1;
-                    032=}
-                    033=int active=ArtefactTypeInUse(ranger,'FHDMicroExtractor');
-                    034=if(ScriptItemActParam()==-825) { dword excl=ScriptItemActObject1(); if(excl && ItemIsInUse(excl)) active=active-1; }
-                    035=dword leaving=0;
-                    036=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnDropItem) || ScriptItemActionType(t_OnDropItemFixed) || ScriptItemActionType(t_OnMovingItemToStorage)) leaving=ScriptItemActObject1();
-                    037=if(active>0) {
-                    038=unknown eqList=newarray(12);
-                    039=eqList[0]=ShipEqInSlot(ranger,t_FuelTanks);
-                    040=eqList[1]=ShipEqInSlot(ranger,t_Engine);
-                    041=eqList[2]=ShipEqInSlot(ranger,t_Radar);
-                    042=eqList[3]=ShipEqInSlot(ranger,t_Scaner);
-                    043=eqList[4]=ShipEqInSlot(ranger,t_RepairRobot);
-                    044=eqList[5]=ShipEqInSlot(ranger,t_CargoHook);
-                    045=eqList[6]=ShipEqInSlot(ranger,t_DefGenerator);
-                    046=eqList[7]=ShipWeapon(ranger,1);
-                    047=eqList[8]=ShipWeapon(ranger,2);
-                    048=eqList[9]=ShipWeapon(ranger,3);
-                    049=eqList[10]=ShipWeapon(ranger,4);
-                    050=eqList[11]=ShipWeapon(ranger,5);
-                    051=int slotNum=1;
-                    052=int ei=0;
-                    053=while(ei<12) {
-                    054=dword eq=eqList[ei];
-                    055=if(eq && eq!=leaving && ItemIsInUse(eq) && EqModule(eq)>=0) {
-                    056=int etype=ItemType(eq);
-                    057=int s0=GetEquipmentStats(eq,0);
-                    058=int add0=(s0*15+50)/100;
-                    059=if(s0>0 && add0<1) add0=1;
-                    060=if(etype==t_DefGenerator) { if(s0+add0>99) add0=99-s0; if(add0<0) add0=0; }
-                    061=int add1=0;
-                    062=if(etype==t_Engine || etype==t_CargoHook || (etype>=t_Weapon1 && etype<=t_CustomWeapon)) {
-                    063=int s1=GetEquipmentStats(eq,1);
-                    064=add1=(s1*15+50)/100;
-                    065=if(s1>0 && add1<1) add1=1;
-                    066=}
-                    067=if(add0>0 || add1>0) {
-                    068=if(add0>0) SetEquipmentStats(eq,s0+add0,0);
-                    069=if(add1>0) SetEquipmentStats(eq,GetEquipmentStats(eq,1)+add1,1);
-                    070=str sn=slotNum;
-                    071=str stag='FHDME_Slot0825_'+sn;
-                    072=if(ShipFindCustomShipInfoByType(ranger,stag)<0) ShipAddCustomShipInfo(ranger,stag,'NoShow');
-                    073=int stIdx=ShipFindCustomShipInfoByType(ranger,stag);
-                    074=ShipCustomShipInfoData(ranger,stIdx,1,Id(eq));
-                    075=ShipCustomShipInfoData(ranger,stIdx,2,add0);
-                    076=ShipCustomShipInfoData(ranger,stIdx,3,add1);
-                    077=slotNum=slotNum+1;
-                    078=changed=1;
-                    079=}
-                    080=}
-                    081=ei=ei+1;
-                    082=}
-                    083=}
-                    084=if(changed) ShipCalcParam(ranger);
-                    085=ShipCustomShipInfoData(ranger,manager,1,0);
+                    008=int active=ArtefactTypeInUse(ranger,'FHDMicroExtractor');
+                    009=if(ScriptItemActParam()==-825) {
+                    010=dword excl=ScriptItemActObject1();
+                    011=if(excl) { if(ItemIsInUse(excl)) active=active-1; }
+                    012=}
+                    013=dword leaving=0;
+                    014=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnDropItem) || ScriptItemActionType(t_OnDropItemFixed) || ScriptItemActionType(t_OnMovingItemToStorage)) leaving=ScriptItemActObject1();
+                    015=if(leaving) {
+                    016=if(ScriptItemActParam()!=-825) {
+                    017=if(EquipmentImageName(leaving)=='FHDMicroExtractor') {
+                    018=if(ItemIsInUse(leaving)) active=active-1;
+                    019=}
+                    020=}
+                    021=}
+                    022=dword arriving=0;
+                    023=if(ScriptItemActionType(t_OnItemEquip)) arriving=ScriptItemActObject1();
+                    024=dword forceRestore=0;
+                    025=if(ScriptItemActParam()==-826) forceRestore=ScriptItemActObject1();
+                    026=int isStep=ScriptItemActionType(t_OnStep);
+                    027=int k=1;
+                    028=while(k<=12) {
+                    029=str ks=k;
+                    030=str sname='FHDME_Slot0825_'+ks;
+                    031=int sidx=ShipFindCustomShipInfoByType(ranger,sname);
+                    032=if(sidx>=0) {
+                    033=int savedId=ShipCustomShipInfoData(ranger,sidx,1);
+                    034=if(savedId>0) {
+                    035=dword prev=0;
+                    036=if(leaving) { if(Id(leaving)==savedId) prev=leaving; }
+                    037=if(!prev) { if(arriving) { if(Id(arriving)==savedId) prev=arriving; } }
+                    038=if(!prev) { if(forceRestore) { if(Id(forceRestore)==savedId) prev=forceRestore; } }
+                    039=if(!prev) {
+                    040=int pi=1;
+                    041=while(pi<ShipItems(ranger)) {
+                    042=dword pit=ShipItems(ranger,pi);
+                    043=if(pit) { if(Id(pit)==savedId) { prev=pit; break; } }
+                    044=pi=pi+1;
+                    045=}
+                    046=}
+                    047=if(!prev) prev=IdToItem(savedId);
+                    048=int keep=0;
+                    049=if(active>0) {
+                    050=if(prev) {
+                    051=if(prev!=leaving && prev!=forceRestore) {
+                    052=int inUsePrev=ItemIsInUse(prev);
+                    053=if(inUsePrev || prev==arriving) {
+                    054=if(EqModule(prev)>=0) keep=1;
+                    055=}
+                    056=}
+                    057=}
+                    058=}
+                    059=if(!keep) {
+                    060=if(prev) {
+                    061=int d0=ShipCustomShipInfoData(ranger,sidx,2);
+                    062=int d1=ShipCustomShipInfoData(ranger,sidx,3);
+                    063=if(d0>0) { int cur0=GetEquipmentStats(prev,0)-d0; if(cur0<1) cur0=1; SetEquipmentStats(prev,cur0,0); changed=1; }
+                    064=if(d1>0) { int cur1=GetEquipmentStats(prev,1)-d1; if(cur1<1) cur1=1; SetEquipmentStats(prev,cur1,1); changed=1; }
+                    065=ShipCustomShipInfoData(ranger,sidx,1,0);
+                    066=ShipCustomShipInfoData(ranger,sidx,2,0);
+                    067=ShipCustomShipInfoData(ranger,sidx,3,0);
+                    068=} else if(isStep) {
+                    069=ShipCustomShipInfoData(ranger,sidx,1,0);
+                    070=ShipCustomShipInfoData(ranger,sidx,2,0);
+                    071=ShipCustomShipInfoData(ranger,sidx,3,0);
+                    072=}
+                    073=}
+                    074=}
+                    075=}
+                    076=k=k+1;
+                    077=}
+                    078=if(active>0 && !forceRestore) {
+                    079=unknown eqList=newarray(13);
+                    080=eqList[0]=ShipEqInSlot(ranger,t_FuelTanks);
+                    081=eqList[1]=ShipEqInSlot(ranger,t_Engine);
+                    082=eqList[2]=ShipEqInSlot(ranger,t_Radar);
+                    083=eqList[3]=ShipEqInSlot(ranger,t_Scaner);
+                    084=eqList[4]=ShipEqInSlot(ranger,t_RepairRobot);
+                    085=eqList[5]=ShipEqInSlot(ranger,t_CargoHook);
+                    086=eqList[6]=ShipEqInSlot(ranger,t_DefGenerator);
+                    087=eqList[7]=ShipWeapon(ranger,1);
+                    088=eqList[8]=ShipWeapon(ranger,2);
+                    089=eqList[9]=ShipWeapon(ranger,3);
+                    090=eqList[10]=ShipWeapon(ranger,4);
+                    091=eqList[11]=ShipWeapon(ranger,5);
+                    092=eqList[12]=arriving;
+                    093=int ei=0;
+                    094=while(ei<13) {
+                    095=dword eq=eqList[ei];
+                    096=if(eq) {
+                    097=if(eq!=leaving) {
+                    098=int inUseEq=ItemIsInUse(eq);
+                    099=if(inUseEq || eq==arriving) {
+                    100=if(EqModule(eq)>=0) {
+                    101=int etype=ItemType(eq);
+                    102=int validType=0;
+                    103=if((etype>=t_FuelTanks && etype<=t_DefGenerator) || (etype>=t_Weapon1 && etype<=t_CustomWeapon)) validType=1;
+                    104=if(validType) {
+                    105=int eqId=Id(eq);
+                    106=int already=0;
+                    107=int freeSlot=0;
+                    108=int ck=1;
+                    109=while(ck<=12) {
+                    110=str cks=ck;
+                    111=int cidx=ShipFindCustomShipInfoByType(ranger,'FHDME_Slot0825_'+cks);
+                    112=int cid=0;
+                    113=if(cidx>=0) cid=ShipCustomShipInfoData(ranger,cidx,1);
+                    114=if(cid==eqId) { already=1; break; }
+                    115=if(cid==0 && freeSlot==0) freeSlot=ck;
+                    116=ck=ck+1;
+                    117=}
+                    118=if(!already && freeSlot>0) {
+                    119=int s0=GetEquipmentStats(eq,0);
+                    120=int add0=(s0*15+50)/100;
+                    121=if(s0>0 && add0<1) add0=1;
+                    122=if(etype==t_DefGenerator) { if(s0+add0>99) add0=99-s0; if(add0<0) add0=0; }
+                    123=int add1=0;
+                    124=if(etype==t_Engine || etype==t_CargoHook || (etype>=t_Weapon1 && etype<=t_CustomWeapon)) {
+                    125=int s1=GetEquipmentStats(eq,1);
+                    126=add1=(s1*15+50)/100;
+                    127=if(s1>0 && add1<1) add1=1;
+                    128=}
+                    129=if(add0>0 || add1>0) {
+                    130=if(add0>0) SetEquipmentStats(eq,s0+add0,0);
+                    131=if(add1>0) SetEquipmentStats(eq,GetEquipmentStats(eq,1)+add1,1);
+                    132=str sn=freeSlot;
+                    133=str stag='FHDME_Slot0825_'+sn;
+                    134=if(ShipFindCustomShipInfoByType(ranger,stag)<0) ShipAddCustomShipInfo(ranger,stag,'NoShow');
+                    135=int stIdx=ShipFindCustomShipInfoByType(ranger,stag);
+                    136=ShipCustomShipInfoData(ranger,stIdx,1,eqId);
+                    137=ShipCustomShipInfoData(ranger,stIdx,2,add0);
+                    138=ShipCustomShipInfoData(ranger,stIdx,3,add1);
+                    139=changed=1;
+                    140=}
+                    141=}
+                    142=}
+                    143=}
+                    144=}
+                    145=}
+                    146=}
+                    147=ei=ei+1;
+                    148=}
+                    149=}
+                    150=if(changed) ShipCalcParam(ranger);
+                    151=ShipCustomShipInfoData(ranger,manager,1,0);
                 }
                 OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnLeavingForm,t_OnEnteringOtherShip,t_OnReEnteringOtherShip,t_OnNonStandartEqChange,t_OnDropItem,t_OnDropItemFixed,t_OnMovingItemToStorage,t_OnPlayerChangeHull,t_OnPlayerUseMM,t_OnPlayerBuyEq,t_OnItemEquip,t_OnItemDeEquip
             }
@@ -2783,481 +2854,107 @@ ShipInfo ^{
                     005=if(ShipCustomShipInfoData(ranger,manager,1)>0) exit;
                     006=ShipCustomShipInfoData(ranger,manager,1,1);
                     007=int active=ArtefactTypeInUse(ranger,'FHDUltraShield');
-                    008=if(ScriptItemActParam()==-850) { dword excluded=ScriptItemActObject1(); if(excluded && ItemIsInUse(excluded)) active=active-1; }
-                    009=int beforeRadar=ShipSpecialBonuses(ranger,13);
-                    010=int beforeHook=ShipSpecialBonuses(ranger,16);
-                    011=ShipSpecialBonuses(ranger,13,beforeRadar+ShipCustomShipInfoData(ranger,manager,2));
-                    012=ShipSpecialBonuses(ranger,16,beforeHook+ShipCustomShipInfoData(ranger,manager,3));
-                    013=int blockedRadar=0;
-                    014=int blockedHook=0;
-                    015=dword hull=ShipItems(ranger,0);
-                    016=if(active>0 && hull) {
-                    017=if(ShipSlots(ranger,3)>0) {
-                    018=blockedRadar=GetEquipmentStats(hull,3)+ShipSpecialBonuses(ranger,13);
-                    019=if(blockedRadar<0) blockedRadar=0;
-                    020=ShipSpecialBonuses(ranger,13,ShipSpecialBonuses(ranger,13)-blockedRadar);
-                    021=}
-                    022=if(ShipSlots(ranger,6)>0) {
-                    023=blockedHook=GetEquipmentStats(hull,6)+ShipSpecialBonuses(ranger,16);
-                    024=if(blockedHook<0) blockedHook=0;
-                    025=ShipSpecialBonuses(ranger,16,ShipSpecialBonuses(ranger,16)-blockedHook);
-                    026=}
-                    027=}
-                    028=ShipCustomShipInfoData(ranger,manager,2,blockedRadar);
-                    029=ShipCustomShipInfoData(ranger,manager,3,blockedHook);
-                    030=int needCalc=0;
-                    031=if(beforeRadar!=ShipSpecialBonuses(ranger,13) || beforeHook!=ShipSpecialBonuses(ranger,16)) needCalc=1;
-                    032=int state=ShipFindCustomShipInfoByType(ranger,'FHDUS_Generator085');
-                    033=if(state<0) { ShipAddCustomShipInfo(ranger,'FHDUS_Generator085','NoShow'); state=ShipFindCustomShipInfoByType(ranger,'FHDUS_Generator085'); }
-                    034=int savedID=ShipCustomShipInfoData(ranger,state,1);
-                    035=if(savedID>0) {
-                    036=dword previous=0;
-                    037=int i=1;
-                    038=while(i<ShipItems(ranger)) { dword item=ShipItems(ranger,i); if(item && Id(item)==savedID) { previous=item; break; } i=i+1; }
-                    039=if(!previous) previous=IdToItem(savedID);
-                    040=if(previous) {
-                    041=int original=GetEquipmentStats(previous)-ShipCustomShipInfoData(ranger,state,2);
-                    042=if(original<0) original=0;
-                    043=SetEquipmentStats(previous,original);
-                    044=needCalc=1;
-                    045=}
-                    046=ShipCustomShipInfoData(ranger,state,1,0);
-                    047=ShipCustomShipInfoData(ranger,state,2,0);
-                    048=}
-                    049=dword leaving=0;
-                    050=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnDropItem) || ScriptItemActionType(t_OnDropItemFixed) || ScriptItemActionType(t_OnMovingItemToStorage)) leaving=ScriptItemActObject1();
-                    051=if(active>0) {
-                    052=dword generator=ShipEqInSlot(ranger,t_DefGenerator);
-                    053=if(generator && generator!=leaving && ItemIsInUse(generator)) {
-                    054=int strength=GetEquipmentStats(generator);
-                    055=int doubled=strength*2;
-                    056=if(doubled>99) doubled=99;
-                    057=if(doubled<strength) doubled=strength;
-                    058=ShipCustomShipInfoData(ranger,state,1,Id(generator));
-                    059=ShipCustomShipInfoData(ranger,state,2,doubled-strength);
-                    060=SetEquipmentStats(generator,doubled);
-                    061=needCalc=1;
+                    008=if(ScriptItemActParam()==-850) {
+                    009=dword excluded=ScriptItemActObject1();
+                    010=if(excluded) { if(ItemIsInUse(excluded)) active=active-1; }
+                    011=}
+                    012=dword leaving=0;
+                    013=if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnDropItem) || ScriptItemActionType(t_OnDropItemFixed) || ScriptItemActionType(t_OnMovingItemToStorage)) leaving=ScriptItemActObject1();
+                    014=if(leaving) {
+                    015=if(ScriptItemActParam()!=-850) {
+                    016=if(EquipmentImageName(leaving)=='FHDUltraShield') {
+                    017=if(ItemIsInUse(leaving)) active=active-1;
+                    018=}
+                    019=}
+                    020=}
+                    021=dword arriving=0;
+                    022=if(ScriptItemActionType(t_OnItemEquip)) arriving=ScriptItemActObject1();
+                    023=int isStep=ScriptItemActionType(t_OnStep);
+                    024=int beforeRadar=ShipSpecialBonuses(ranger,13);
+                    025=int beforeHook=ShipSpecialBonuses(ranger,16);
+                    026=ShipSpecialBonuses(ranger,13,beforeRadar+ShipCustomShipInfoData(ranger,manager,2));
+                    027=ShipSpecialBonuses(ranger,16,beforeHook+ShipCustomShipInfoData(ranger,manager,3));
+                    028=int blockedRadar=0;
+                    029=int blockedHook=0;
+                    030=dword hull=ShipItems(ranger,0);
+                    031=if(active>0 && hull) {
+                    032=if(ShipSlots(ranger,3)>0) {
+                    033=blockedRadar=GetEquipmentStats(hull,3)+ShipSpecialBonuses(ranger,13);
+                    034=if(blockedRadar<0) blockedRadar=0;
+                    035=ShipSpecialBonuses(ranger,13,ShipSpecialBonuses(ranger,13)-blockedRadar);
+                    036=}
+                    037=if(ShipSlots(ranger,6)>0) {
+                    038=blockedHook=GetEquipmentStats(hull,6)+ShipSpecialBonuses(ranger,16);
+                    039=if(blockedHook<0) blockedHook=0;
+                    040=ShipSpecialBonuses(ranger,16,ShipSpecialBonuses(ranger,16)-blockedHook);
+                    041=}
+                    042=}
+                    043=ShipCustomShipInfoData(ranger,manager,2,blockedRadar);
+                    044=ShipCustomShipInfoData(ranger,manager,3,blockedHook);
+                    045=int needCalc=0;
+                    046=if(beforeRadar!=ShipSpecialBonuses(ranger,13) || beforeHook!=ShipSpecialBonuses(ranger,16)) needCalc=1;
+                    047=int state=ShipFindCustomShipInfoByType(ranger,'FHDUS_Generator085');
+                    048=if(state<0) { ShipAddCustomShipInfo(ranger,'FHDUS_Generator085','NoShow'); state=ShipFindCustomShipInfoByType(ranger,'FHDUS_Generator085'); }
+                    049=int savedID=ShipCustomShipInfoData(ranger,state,1);
+                    050=int kept=0;
+                    051=if(savedID>0) {
+                    052=dword previous=0;
+                    053=if(leaving) { if(Id(leaving)==savedID) previous=leaving; }
+                    054=if(!previous) { if(arriving) { if(Id(arriving)==savedID) previous=arriving; } }
+                    055=if(!previous) {
+                    056=int i=1;
+                    057=while(i<ShipItems(ranger)) {
+                    058=dword item=ShipItems(ranger,i);
+                    059=if(item) { if(Id(item)==savedID) { previous=item; break; } }
+                    060=i=i+1;
+                    061=}
                     062=}
-                    063=}
-                    064=if(needCalc) ShipCalcParam(ranger);
-                    065=ShipCustomShipInfoData(ranger,manager,1,0);
+                    063=if(!previous) previous=IdToItem(savedID);
+                    064=if(active>0) {
+                    065=if(previous) {
+                    066=if(previous!=leaving) {
+                    067=int inUsePrev=ItemIsInUse(previous);
+                    068=if(inUsePrev || previous==arriving) kept=1;
+                    069=}
+                    070=}
+                    071=}
+                    072=if(!kept) {
+                    073=if(previous) {
+                    074=int original=GetEquipmentStats(previous)-ShipCustomShipInfoData(ranger,state,2);
+                    075=if(original<0) original=0;
+                    076=SetEquipmentStats(previous,original);
+                    077=ShipCustomShipInfoData(ranger,state,1,0);
+                    078=ShipCustomShipInfoData(ranger,state,2,0);
+                    079=needCalc=1;
+                    080=} else if(isStep) {
+                    081=ShipCustomShipInfoData(ranger,state,1,0);
+                    082=ShipCustomShipInfoData(ranger,state,2,0);
+                    083=}
+                    084=}
+                    085=}
+                    086=if(active>0 && !kept && ShipCustomShipInfoData(ranger,state,1)==0) {
+                    087=dword generator=ShipEqInSlot(ranger,t_DefGenerator);
+                    088=if(!generator) { if(arriving) { if(ItemType(arriving)==t_DefGenerator) generator=arriving; } }
+                    089=if(generator) {
+                    090=if(generator!=leaving) {
+                    091=int inUseGen=ItemIsInUse(generator);
+                    092=if(inUseGen || generator==arriving) {
+                    093=int strength=GetEquipmentStats(generator);
+                    094=int doubled=strength*2;
+                    095=if(doubled>99) doubled=99;
+                    096=if(doubled<strength) doubled=strength;
+                    097=ShipCustomShipInfoData(ranger,state,1,Id(generator));
+                    098=ShipCustomShipInfoData(ranger,state,2,doubled-strength);
+                    099=SetEquipmentStats(generator,doubled);
+                    100=needCalc=1;
+                    101=}
+                    102=}
+                    103=}
+                    104=}
+                    105=if(needCalc) ShipCalcParam(ranger);
+                    106=ShipCustomShipInfoData(ranger,manager,1,0);
                 }
                 OnActCodeTypes=t_OnStep,t_OnEnteringForm,t_OnReEnteringForm,t_OnLeavingForm,t_OnEnteringOtherShip,t_OnReEnteringOtherShip,t_OnNonStandartEqChange,t_OnDropItem,t_OnDropItemFixed,t_OnMovingItemToStorage,t_OnPlayerChangeHull,t_OnPlayerUseMM,t_OnPlayerBuyEq,t_OnItemEquip,t_OnItemDeEquip
-            }
-        }
-    }
-}
-FHD_SafeUninstall ^{
-    UI ^{
-        BtnCaption=Uninstall
-        BtnSuffix=
-        NeedSave=Save your game and disable the mod in Mods menu.
-        NextBtn=>
-        PrevBtn=<
-        ReadyHint=Click Uninstall next to a mod, then save your game and disable the mod in menu.
-        TabCaption=FHD Uninstall
-        Title=Safe Uninstall for FHD Mods
-    }
-    CodeV2 ^{
-        ClosePanel ^{
-            0000=if(InterfaceState('CfgSettings','FHD_SU_Panel')>=0) InterfaceState('CfgSettings','FHD_SU_Panel',0);
-            0001=if(InterfaceState('CfgSettings','FHD_SU_Footer')>=0) InterfaceState('CfgSettings','FHD_SU_Footer',0);
-            0002=if(InterfaceState('CfgSettings','FHD_SU_CloseLeft')>=0) InterfaceState('CfgSettings','FHD_SU_CloseLeft',0);
-            0003=if(InterfaceState('CfgSettings','FHD_SU_CloseTop')>=0) InterfaceState('CfgSettings','FHD_SU_CloseTop',0);
-            0004=if(InterfaceState('CfgSettings','FHD_SU_TabActive')>=0) InterfaceState('CfgSettings','FHD_SU_TabActive',0);
-            0005=if(InterfaceState('CfgSettings','FHD_SU_TabActiveLbl')>=0) InterfaceState('CfgSettings','FHD_SU_TabActiveLbl',0);
-            0006=if(InterfaceState('CfgSettings','FHD_SU_Tab')>=0) InterfaceState('CfgSettings','FHD_SU_Tab',3);
-        }
-        OpenPanel ^{
-            0000=if(InterfaceState('CfgSettings','FHD_SU_PageState')>=0) InterfaceText('CfgSettings','FHD_SU_PageState','0');
-            0001=if(InterfaceState('CfgSettings','FHD_SU_Panel')>=0) InterfaceState('CfgSettings','FHD_SU_Panel',1);
-            0002=if(InterfaceState('CfgSettings','FHD_SU_Footer')>=0) InterfaceState('CfgSettings','FHD_SU_Footer',1);
-            0003=if(InterfaceState('CfgSettings','FHD_SU_CloseLeft')>=0) InterfaceState('CfgSettings','FHD_SU_CloseLeft',1);
-            0004=if(InterfaceState('CfgSettings','FHD_SU_CloseTop')>=0) InterfaceState('CfgSettings','FHD_SU_CloseTop',1);
-            0005=if(InterfaceState('CfgSettings','FHD_SU_Tab')>=0) InterfaceState('CfgSettings','FHD_SU_Tab',0);
-            0006=if(InterfaceState('CfgSettings','FHD_SU_TabActive')>=0) InterfaceState('CfgSettings','FHD_SU_TabActive',1);
-            0007=if(InterfaceState('CfgSettings','FHD_SU_TabActiveLbl')>=0) InterfaceState('CfgSettings','FHD_SU_TabActiveLbl',1);
-            0008=if(InterfaceState('CfgSettings','FHD_SU_Status')>=0) InterfaceText('CfgSettings','FHD_SU_Status','');
-            0009=ExecuteCodeFromString(GenerateCodeStringFromBlock('FHD_SafeUninstall.CodeV2.RenderPage'));
-        }
-        PositionTab ^{
-            0000=if(InterfaceState('CfgSettings','FHD_UninstallTabBar')>=0) InterfaceState('CfgSettings','FHD_UninstallTabBar',0);
-            0001=if(InterfaceState('CfgSettings','FHD_UninstallTab')>=0) InterfaceState('CfgSettings','FHD_UninstallTab',0);
-            0002=if(InterfaceState('CfgSettings','FHD_UninstallTabBarV2')>=0) InterfaceState('CfgSettings','FHD_UninstallTabBarV2',0);
-            0003=if(InterfaceState('CfgSettings','FHD_UninstallPanel')>=0) InterfaceState('CfgSettings','FHD_UninstallPanel',0);
-            0004=if(InterfaceState('CfgSettings','FHD_UninstallFooter')>=0) InterfaceState('CfgSettings','FHD_UninstallFooter',0);
-            0005=if(InterfaceState('CfgSettings','FHD_SU_Tab')>=0) InterfaceState('CfgSettings','FHD_SU_Tab',3);
-            0006=if(InterfaceState('CfgSettings','FHD_SU_TabActive')>=0) InterfaceState('CfgSettings','FHD_SU_TabActive',0);
-            0007=if(InterfaceState('CfgSettings','FHD_SU_TabActiveLbl')>=0) InterfaceState('CfgSettings','FHD_SU_TabActiveLbl',0);
-            0008=if(InterfaceState('CfgSettings','FHD_SU_Panel')>=0) InterfaceState('CfgSettings','FHD_SU_Panel',0);
-            0009=if(InterfaceState('CfgSettings','FHD_SU_Footer')>=0) InterfaceState('CfgSettings','FHD_SU_Footer',0);
-            0010=if(InterfaceState('CfgSettings','FHD_SU_CloseLeft')>=0) InterfaceState('CfgSettings','FHD_SU_CloseLeft',0);
-            0011=if(InterfaceState('CfgSettings','FHD_SU_CloseTop')>=0) InterfaceState('CfgSettings','FHD_SU_CloseTop',0);
-        }
-        RenderPage ^{
-            0000=int fsu_top_y=UICheckElement('CfgSettings','FHD_SU_Panel','PosY');
-            0001=int fsu_bot_y=UICheckElement('CfgSettings','FHD_SU_TabBar','PosY');
-            0002=int fsu_avail_h=(fsu_bot_y+25)-fsu_top_y;
-            0003=if(fsu_avail_h<380) fsu_avail_h=499;
-            0004=int fsu_per_page=((fsu_avail_h-102)-60)/35;
-            0005=if(fsu_per_page<6) fsu_per_page=6;if(fsu_per_page>25) fsu_per_page=25;
-            0006=int fsu_total=0;int fsu_s=0;str fsu_nm='';
-            0007=for(fsu_s=1;fsu_s<=100;fsu_s=fsu_s+1){fsu_nm=CT('FHD_SafeUninstall.Mods.'+fsu_s+'.Name');if(fsu_nm!='') fsu_total=fsu_total+1;}
-            0008=int fsu_page=0;str fsu_pstr=InterfaceText('CfgSettings','FHD_SU_PageState');if(fsu_pstr!='') fsu_page=0+fsu_pstr;
-            0009=int fsu_max_p=0;if(fsu_total>0) fsu_max_p=(fsu_total-1)/fsu_per_page;
-            0010=if(fsu_page<0) fsu_page=0;if(fsu_page>fsu_max_p) fsu_page=fsu_max_p;
-            0011=InterfaceText('CfgSettings','FHD_SU_PageState',''+fsu_page);
-            0012=int fsu_start=fsu_page*fsu_per_page;int fsu_end=fsu_start+fsu_per_page;
-            0013=int fsu_row=1;int fsu_seen=0;
-            0014=for(fsu_s=1;fsu_s<=100;fsu_s=fsu_s+1){fsu_nm=CT('FHD_SafeUninstall.Mods.'+fsu_s+'.Name');if(fsu_nm=='') continue;
-            0015=if(fsu_seen>=fsu_start && fsu_seen<fsu_end && fsu_row<=25){InterfaceText('CfgSettings','FHD_SU_ModLbl'+fsu_row,fsu_nm);InterfaceState('CfgSettings','FHD_SU_ModLbl'+fsu_row,1);InterfaceState('CfgSettings','FHD_SU_Mod'+fsu_row,3);fsu_row=fsu_row+1;}
-            0016=fsu_seen=fsu_seen+1;}
-            0017=while(fsu_row<=25){InterfaceState('CfgSettings','FHD_SU_ModLbl'+fsu_row,0);InterfaceState('CfgSettings','FHD_SU_Mod'+fsu_row,0);fsu_row=fsu_row+1;}
-            0018=if(fsu_page>0) InterfaceState('CfgSettings','FHD_SU_Prev',3); else InterfaceState('CfgSettings','FHD_SU_Prev',0);
-            0019=if(fsu_page<fsu_max_p) InterfaceState('CfgSettings','FHD_SU_Next',3); else InterfaceState('CfgSettings','FHD_SU_Next',0);
-        }
-        RunButton ^{
-            0000=if(btn<1 || btn>25) exit;
-            0001=int fsu_top_y=UICheckElement('CfgSettings','FHD_SU_Panel','PosY');
-            0002=int fsu_bot_y=UICheckElement('CfgSettings','FHD_SU_TabBar','PosY');
-            0003=int fsu_avail_h=(fsu_bot_y+25)-fsu_top_y;
-            0004=if(fsu_avail_h<380) fsu_avail_h=499;
-            0005=int fsu_per_page=((fsu_avail_h-102)-60)/35;
-            0006=if(fsu_per_page<6) fsu_per_page=6;if(fsu_per_page>25) fsu_per_page=25;
-            0007=int fsu_page=0;str fsu_pstr=InterfaceText('CfgSettings','FHD_SU_PageState');if(fsu_pstr!='') fsu_page=0+fsu_pstr;
-            0008=int fsu_target=fsu_page*fsu_per_page+(btn-1);
-            0009=int fsu_seen=0;int fsu_s=0;str fsu_nm='';str fsu_code='';str fsu_path='';
-            0010=for(fsu_s=1;fsu_s<=100;fsu_s=fsu_s+1){
-            0011=fsu_nm=CT('FHD_SafeUninstall.Mods.'+fsu_s+'.Name');
-            0012=if(fsu_nm=='') continue;
-            0013=if(fsu_seen==fsu_target){
-            0014=fsu_path='FHD_SafeUninstall.Mods.'+fsu_s+'.Code';
-            0015=fsu_code=CT(fsu_path);
-            0016=if(fsu_code!=''){if(BlockExist(fsu_code)) ExecuteCodeFromString(GenerateCodeStringFromBlock(fsu_code)); else ExecuteCodeFromString(fsu_code);} else if(BlockExist(fsu_path)) ExecuteCodeFromString(GenerateCodeStringFromBlock(fsu_path));
-            0017=exit;}fsu_seen=fsu_seen+1;}
-        }
-    }
-    Mods ^{
-        3 ^{
-            Code=FHD_SafeUninstall.Mods.3.Run
-            Name=FHD_Artifacts
-            Run ^{
-                0000=dword fhdP=Player();
-                0001=if(!fhdP) { InterfaceText('CfgSettings','FHD_SU_Status','Load a save game first to clean FHD_Artifacts.'); MessageBox('Load a save game first to clean FHD_Artifacts.'); exit; }
-                0002=if(!MessageBoxYesNo('Clean this save of all 20 FHD_Artifacts items, bonuses, and data?')) exit;
-                0003=int fhdCnt=0;int fhdInf=0;int fhdAi=0;int fhdPi=0;int fhdStI=0;int fhdSi=0;int fhdSc=0;int fhdI=0;
-                0004=int fhdPli=0;int fhdPlc=0;int fhdShI=0;int fhdBi=0;int fhdShi=0;int fhdShc=0;int fhdNa=0;int fhdNi=0;int fhdRsi=0;int fhdRsl=0;
-                0005=int fhdHId=0;int fhdHAdd=0;int fhdHMass=0;int fhdOldSz=0;int fhdGMode=0;int fhdGVal=0;int fhdGJmp=0;int fhdGOrig=0;
-                0006=int fhdAsMm=-1;int fhdTp=0;
-                0007=dword fhdA=0;dword fhdHull=0;dword fhdGHull=0;dword fhdRm=0;dword fhdIt=0;dword fhdStar=0;dword fhdPl=0;dword fhdSh=0;
-                0008=str fhdImg='';str fhdStp='';str fhdRtag='';str fhdDone='';
-                0009=fhdAi=ShipArts(fhdP)-1;
-                0010=while(fhdAi>=0) {
-                0011=fhdA=ShipArts(fhdP,fhdAi);
-                0012=if(fhdA) {
-                0013=fhdImg=EquipmentImageName(fhdA);
-                0014=if(fhdImg=='FHDArmorConverter') {
-                0015=fhdHId=CustomArtData(fhdA,1);
-                0016=fhdHAdd=CustomArtData(fhdA,2);
-                0017=fhdHMass=CustomArtData(fhdA,3);
-                0018=if(fhdHId>0) {
-                0019=fhdHull=IdToItem(fhdHId);
-                0020=if(fhdHull) {
-                0021=if(fhdHAdd>0) {
-                0022=fhdOldSz=ItemSize(fhdHull)-fhdHAdd;
-                0023=if(fhdOldSz<100) fhdOldSz=100;
-                0024=ItemSize(fhdHull,fhdOldSz);
-                0025=if(HullHP(fhdHull)>fhdOldSz) HullHP(fhdHull,fhdOldSz);
-                0026=}
-                0027=}
-                0028=if(fhdHMass!=0) ShipSpecialBonuses(fhdP,28,ShipSpecialBonuses(fhdP,28)-fhdHMass);
-                0029=CustomArtData(fhdA,1,0);
-                0030=CustomArtData(fhdA,2,0);
-                0031=CustomArtData(fhdA,3,0);
-                0032=}
-                0033=}
-                0034=else if(fhdImg=='FHDGravityColossus') {
-                0035=fhdGMode=CustomArtData(fhdA,1);
-                0036=fhdGVal=CustomArtData(fhdA,2);
-                0037=fhdGJmp=CustomArtData(fhdA,3);
-                0038=if(fhdGMode>0) {
-                0039=fhdGHull=IdToItem(fhdGMode);
-                0040=if(fhdGHull) {
-                0041=fhdGOrig=ItemSize(fhdGHull)-1000;
-                0042=if(fhdGOrig<100) fhdGOrig=100;
-                0043=ItemSize(fhdGHull,fhdGOrig);
-                0044=if(HullHP(fhdGHull)>fhdGOrig) HullHP(fhdGHull,fhdGOrig);
-                0045=}
-                0046=if(fhdGVal!=0) ShipSpecialBonuses(fhdP,28,ShipSpecialBonuses(fhdP,28)-fhdGVal);
-                0047=}
-                0048=if(fhdGJmp!=0) ShipSpecialBonuses(fhdP,3,ShipSpecialBonuses(fhdP,3)-fhdGJmp);
-                0049=CustomArtData(fhdA,1,0);
-                0050=CustomArtData(fhdA,2,0);
-                0051=CustomArtData(fhdA,3,0);
-                0052=}
-                0053=else if(fhdImg=='FHDAllScan') {
-                0054=if(CustomArtData(fhdA,1)==1) { ShipSpecialBonuses(fhdP,4,ShipSpecialBonuses(fhdP,4)+1500); CustomArtData(fhdA,1,0); }
-                0055=if(CustomArtData(fhdA,2)==1) { ShipSpecialBonuses(fhdP,5,ShipSpecialBonuses(fhdP,5)-125); CustomArtData(fhdA,2,0); }
-                0056=}
-                0057=else if(fhdImg=='FHDCreator') {
-                0058=if(CustomArtData(fhdA,3)==1) { ShipSpecialBonuses(fhdP,8,ShipSpecialBonuses(fhdP,8)-5); CustomArtData(fhdA,3,0); }
-                0059=}
-                0060=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0061=fhdRm=GetArtFromShip(fhdP,fhdA);
-                0062=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0063=}
-                0064=}
-                0065=fhdAi=fhdAi-1;
-                0066=}
-                0067=fhdAsMm=FindBonusByNameInCfg('FHDAS999125');
-                0068=fhdPi=ShipItems(fhdP)-1;
-                0069=while(fhdPi>=0) {
-                0070=fhdIt=ShipItems(fhdP,fhdPi);
-                0071=if(fhdIt) {
-                0072=fhdTp=ItemType(fhdIt);
-                0073=if(fhdTp==t_Scaner) {
-                0074=if(fhdAsMm>=0) {
-                0075=if(EqModule(fhdIt)==fhdAsMm) EqModule(fhdIt,-1);
-                0076=}
-                0077=}
-                0078=if(fhdTp==t_Artefact || fhdTp==t_Artefact2) {
-                0079=fhdImg=EquipmentImageName(fhdIt);
-                0080=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0081=fhdRm=GetItemFromShip(fhdP,fhdIt);
-                0082=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0083=}
-                0084=}
-                0085=}
-                0086=fhdPi=fhdPi-1;
-                0087=}
-                0088=if(ShipFindCustomShipInfoByType(fhdP,'FHDAF_Manager0813')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAF_Manager0813',fhdP);
-                0089=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Manager086')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDOR_Manager086',fhdP);
-                0090=if(ShipFindCustomShipInfoByType(fhdP,'FHDUS_Manager085')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDUS_Manager085',fhdP);
-                0091=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Manager0825')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDME_Manager0825',fhdP);
-                0092=if(ShipFindCustomShipInfoByType(fhdP,'FHDAS_Service125')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDAS_Service125',fhdP);
-                0093=if(ShipFindCustomShipInfoByType(fhdP,'FHDDM_Charm086')>=0) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDDM_Charm086',fhdP);
-                0094=fhdStI=StorageItems()-1;
-                0095=while(fhdStI>=0) {
-                0096=fhdIt=StorageItems(fhdStI);
-                0097=if(fhdIt) {
-                0098=fhdTp=ItemType(fhdIt);
-                0099=if(fhdTp==t_Artefact || fhdTp==t_Artefact2) {
-                0100=fhdImg=EquipmentImageName(fhdIt);
-                0101=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0102=fhdRm=GetItemFromStorage(fhdStI);
-                0103=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0104=}
-                0105=}
-                0106=}
-                0107=fhdStI=fhdStI-1;
-                0108=}
-                0109=fhdSi=0;
-                0110=fhdSc=GalaxyStars();
-                0111=while(fhdSi<fhdSc) {
-                0112=fhdStar=GalaxyStar(fhdSi);
-                0113=if(fhdStar) {
-                0114=fhdI=StarItems(fhdStar)-1;
-                0115=while(fhdI>=0) {
-                0116=fhdIt=StarItems(fhdStar,fhdI);
-                0117=if(fhdIt) {
-                0118=fhdTp=ItemType(fhdIt);
-                0119=if(fhdTp==t_Artefact || fhdTp==t_Artefact2) {
-                0120=fhdImg=EquipmentImageName(fhdIt);
-                0121=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0122=fhdRm=GetItemFromStar(fhdStar,fhdIt);
-                0123=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0124=}
-                0125=}
-                0126=}
-                0127=fhdI=fhdI-1;
-                0128=}
-                0129=fhdPli=0;
-                0130=fhdPlc=StarPlanets(fhdStar);
-                0131=while(fhdPli<fhdPlc) {
-                0132=fhdPl=StarPlanets(fhdStar,fhdPli);
-                0133=if(fhdPl) {
-                0134=if(PlanetOwner(fhdPl)!=None) {
-                0135=fhdShI=ShopItems(fhdPl)-1;
-                0136=while(fhdShI>=0) {
-                0137=fhdIt=ShopItems(fhdPl,fhdShI);
-                0138=if(fhdIt) {
-                0139=fhdTp=ItemType(fhdIt);
-                0140=if(fhdTp==t_Artefact || fhdTp==t_Artefact2) {
-                0141=fhdImg=EquipmentImageName(fhdIt);
-                0142=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0143=fhdRm=GetItemFromShop(fhdPl,fhdIt);
-                0144=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0145=}
-                0146=}
-                0147=}
-                0148=fhdShI=fhdShI-1;
-                0149=}
-                0150=}
-                0151=else {
-                0152=fhdBi=PlanetItems(fhdPl)-1;
-                0153=while(fhdBi>=0) {
-                0154=fhdIt=PlanetItems(fhdPl,fhdBi);
-                0155=if(fhdIt) {
-                0156=fhdTp=ItemType(fhdIt);
-                0157=if(fhdTp==t_Artefact || fhdTp==t_Artefact2) {
-                0158=fhdImg=EquipmentImageName(fhdIt);
-                0159=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0160=fhdRm=GetItemFromPlanet(fhdPl,fhdBi);
-                0161=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0162=}
-                0163=}
-                0164=}
-                0165=fhdBi=fhdBi-1;
-                0166=}
-                0167=}
-                0168=}
-                0169=fhdPli=fhdPli+1;
-                0170=}
-                0171=fhdShi=0;
-                0172=fhdShc=StarShips(fhdStar);
-                0173=while(fhdShi<fhdShc) {
-                0174=fhdSh=StarShips(fhdStar,fhdShi);
-                0175=if(fhdSh) {
-                0176=if(fhdSh!=fhdP) {
-                0177=fhdNa=ShipArts(fhdSh)-1;
-                0178=while(fhdNa>=0) {
-                0179=fhdIt=ShipArts(fhdSh,fhdNa);
-                0180=if(fhdIt) {
-                0181=fhdImg=EquipmentImageName(fhdIt);
-                0182=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0183=fhdRm=GetArtFromShip(fhdSh,fhdIt);
-                0184=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0185=}
-                0186=}
-                0187=fhdNa=fhdNa-1;
-                0188=}
-                0189=fhdNi=ShipItems(fhdSh)-1;
-                0190=while(fhdNi>=0) {
-                0191=fhdIt=ShipItems(fhdSh,fhdNi);
-                0192=if(fhdIt) {
-                0193=fhdTp=ItemType(fhdIt);
-                0194=if(fhdTp==t_Artefact || fhdTp==t_Artefact2) {
-                0195=fhdImg=EquipmentImageName(fhdIt);
-                0196=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0197=fhdRm=GetItemFromShip(fhdSh,fhdIt);
-                0198=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0199=}
-                0200=}
-                0201=}
-                0202=fhdNi=fhdNi-1;
-                0203=}
-                0204=fhdStp=ShipType(fhdSh);
-                0205=if(fhdStp=='RC' || fhdStp=='SB' || fhdStp=='WB' || fhdStp=='BK' || fhdStp=='CB' || fhdStp=='MC' || fhdStp=='PB') {
-                0206=fhdRsi=ShopItems(fhdSh)-1;
-                0207=while(fhdRsi>=0) {
-                0208=fhdIt=ShopItems(fhdSh,fhdRsi);
-                0209=if(fhdIt) {
-                0210=fhdTp=ItemType(fhdIt);
-                0211=if(fhdTp==t_Artefact || fhdTp==t_Artefact2) {
-                0212=fhdImg=EquipmentImageName(fhdIt);
-                0213=if(fhdImg=='FHDAllScan' || fhdImg=='FHDArmorConverter' || fhdImg=='FHDArtefactov' || fhdImg=='FHDComputer' || fhdImg=='FHDCreator' || fhdImg=='FHDDarkContract' || fhdImg=='FHDDiplomaticMask' || fhdImg=='FHDEMPParasite' || fhdImg=='FHDGravityColossus' || fhdImg=='FHDHyperCache' || fhdImg=='FHDKamikaze' || fhdImg=='FHDMicroExtractor' || fhdImg=='FHDOverloadReactor' || fhdImg=='FHDPirateContract' || fhdImg=='FHDRocketMirror' || fhdImg=='FHDSmartMagnet' || fhdImg=='FHDSpacePredator' || fhdImg=='FHDTimeStone' || fhdImg=='FHDTradeOracle' || fhdImg=='FHDUltraShield') {
-                0214=fhdRm=GetItemFromShop(fhdSh,fhdIt);
-                0215=if(fhdRm) { FreeItem(fhdRm); fhdCnt=fhdCnt+1; }
-                0216=}
-                0217=}
-                0218=}
-                0219=fhdRsi=fhdRsi-1;
-                0220=}
-                0221=}
-                0222=if(ShipFindCustomShipInfoByType(fhdSh,'FHDART_DM_TRUCE_HOOK_V1')>=0) { ShipDeleteCustomShipInfo(fhdSh,'FHDART_DM_TRUCE_HOOK_V1'); fhdInf=fhdInf+1; }
-                0223=if(ShipFindCustomShipInfoByType(fhdSh,'FHDART_EMP_COUNT_V1')>=0) { ShipDeleteCustomShipInfo(fhdSh,'FHDART_EMP_COUNT_V1'); fhdInf=fhdInf+1; }
-                0224=if(ShipFindCustomShipInfoByType(fhdSh,'FHDART_EMP_LOCK_A_V1')>=0) { ShipDeleteCustomShipInfo(fhdSh,'FHDART_EMP_LOCK_A_V1'); fhdInf=fhdInf+1; }
-                0225=if(ShipFindCustomShipInfoByType(fhdSh,'FHDART_EMP_LOCK_B_V1')>=0) { ShipDeleteCustomShipInfo(fhdSh,'FHDART_EMP_LOCK_B_V1'); fhdInf=fhdInf+1; }
-                0226=if(ShipFindCustomShipInfoByType(fhdSh,'FHDART_RM_DELAY_STEP_V1')>=0) { ShipDeleteCustomShipInfo(fhdSh,'FHDART_RM_DELAY_STEP_V1'); fhdInf=fhdInf+1; }
-                0227=if(ShipFindCustomShipInfoByType(fhdSh,'FHDART_RM_SHOT_HOOK_V1')>=0) { ShipDeleteCustomShipInfo(fhdSh,'FHDART_RM_SHOT_HOOK_V1'); fhdInf=fhdInf+1; }
-                0228=fhdRsl=1;
-                0229=while(fhdRsl<=16) {
-                0230=fhdRtag='FHDART_RM_SLOT_V2_'+fhdRsl;
-                0231=if(ShipFindCustomShipInfoByType(fhdSh,fhdRtag)>=0) { ShipDeleteCustomShipInfo(fhdSh,fhdRtag); fhdInf=fhdInf+1; }
-                0232=fhdRsl=fhdRsl+1;
-                0233=}
-                0234=}
-                0235=}
-                0236=fhdShi=fhdShi+1;
-                0237=}
-                0238=}
-                0239=fhdSi=fhdSi+1;
-                0240=}
-                0241=if(ShipFindCustomShipInfoByType(fhdP,'FHDAF_Manager0813')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDAF_Manager0813'); fhdInf=fhdInf+1; }
-                0242=if(ShipFindCustomShipInfoByType(fhdP,'FHDAF_Overflow0816')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDAF_Overflow0816'); fhdInf=fhdInf+1; }
-                0243=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_ALLSCAN_UI')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_ALLSCAN_UI'); fhdInf=fhdInf+1; }
-                0244=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_DM_ACTIVE_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_DM_ACTIVE_V1'); fhdInf=fhdInf+1; }
-                0245=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_DM_TRUCE_HOOK_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_DM_TRUCE_HOOK_V1'); fhdInf=fhdInf+1; }
-                0246=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_EMP_COUNT_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_EMP_COUNT_V1'); fhdInf=fhdInf+1; }
-                0247=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_EMP_LOCK_A_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_EMP_LOCK_A_V1'); fhdInf=fhdInf+1; }
-                0248=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_EMP_LOCK_B_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_EMP_LOCK_B_V1'); fhdInf=fhdInf+1; }
-                0249=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDAllScan_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDAllScan_V1'); fhdInf=fhdInf+1; }
-                0250=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDArmorConverter_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDArmorConverter_V1'); fhdInf=fhdInf+1; }
-                0251=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDCreator_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDCreator_V1'); fhdInf=fhdInf+1; }
-                0252=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDDarkContract_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDDarkContract_V1'); fhdInf=fhdInf+1; }
-                0253=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDDiplomaticMask_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDDiplomaticMask_V1'); fhdInf=fhdInf+1; }
-                0254=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDEMPParasite_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDEMPParasite_V1'); fhdInf=fhdInf+1; }
-                0255=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDGravityColossus_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDGravityColossus_V1'); fhdInf=fhdInf+1; }
-                0256=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDHyperCache_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDHyperCache_V1'); fhdInf=fhdInf+1; }
-                0257=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDKamikaze_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDKamikaze_V1'); fhdInf=fhdInf+1; }
-                0258=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDMicroExtractor_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDMicroExtractor_V1'); fhdInf=fhdInf+1; }
-                0259=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDOverloadReactor_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDOverloadReactor_V1'); fhdInf=fhdInf+1; }
-                0260=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDPirateContract_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDPirateContract_V1'); fhdInf=fhdInf+1; }
-                0261=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDRocketMirror_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDRocketMirror_V1'); fhdInf=fhdInf+1; }
-                0262=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDSmartMagnet_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDSmartMagnet_V1'); fhdInf=fhdInf+1; }
-                0263=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDSpacePredator_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDSpacePredator_V1'); fhdInf=fhdInf+1; }
-                0264=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDTimeStone_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDTimeStone_V1'); fhdInf=fhdInf+1; }
-                0265=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDTradeOracle_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDTradeOracle_V1'); fhdInf=fhdInf+1; }
-                0266=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_GIFT_FHDUltraShield_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_GIFT_FHDUltraShield_V1'); fhdInf=fhdInf+1; }
-                0267=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_DELAY_STEP_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_DELAY_STEP_V1'); fhdInf=fhdInf+1; }
-                0268=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SHOT_HOOK_V1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SHOT_HOOK_V1'); fhdInf=fhdInf+1; }
-                0269=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_1'); fhdInf=fhdInf+1; }
-                0270=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_2')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_2'); fhdInf=fhdInf+1; }
-                0271=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_3')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_3'); fhdInf=fhdInf+1; }
-                0272=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_4')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_4'); fhdInf=fhdInf+1; }
-                0273=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_5')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_5'); fhdInf=fhdInf+1; }
-                0274=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_6')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_6'); fhdInf=fhdInf+1; }
-                0275=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_7')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_7'); fhdInf=fhdInf+1; }
-                0276=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_8')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_8'); fhdInf=fhdInf+1; }
-                0277=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_9')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_9'); fhdInf=fhdInf+1; }
-                0278=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_10')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_10'); fhdInf=fhdInf+1; }
-                0279=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_11')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_11'); fhdInf=fhdInf+1; }
-                0280=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_12')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_12'); fhdInf=fhdInf+1; }
-                0281=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_13')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_13'); fhdInf=fhdInf+1; }
-                0282=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_14')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_14'); fhdInf=fhdInf+1; }
-                0283=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_15')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_15'); fhdInf=fhdInf+1; }
-                0284=if(ShipFindCustomShipInfoByType(fhdP,'FHDART_RM_SLOT_V2_16')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDART_RM_SLOT_V2_16'); fhdInf=fhdInf+1; }
-                0285=if(ShipFindCustomShipInfoByType(fhdP,'FHDAS_Service125')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDAS_Service125'); fhdInf=fhdInf+1; }
-                0286=if(ShipFindCustomShipInfoByType(fhdP,'FHDDM_Charm086')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDDM_Charm086'); fhdInf=fhdInf+1; }
-                0287=if(ShipFindCustomShipInfoByType(fhdP,'FHDKM_Scan084')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDKM_Scan084'); fhdInf=fhdInf+1; }
-                0288=if(ShipFindCustomShipInfoByType(fhdP,'FHDKM_Slots084')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDKM_Slots084'); fhdInf=fhdInf+1; }
-                0289=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Manager0825')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Manager0825'); fhdInf=fhdInf+1; }
-                0290=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_1'); fhdInf=fhdInf+1; }
-                0291=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_2')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_2'); fhdInf=fhdInf+1; }
-                0292=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_3')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_3'); fhdInf=fhdInf+1; }
-                0293=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_4')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_4'); fhdInf=fhdInf+1; }
-                0294=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_5')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_5'); fhdInf=fhdInf+1; }
-                0295=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_6')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_6'); fhdInf=fhdInf+1; }
-                0296=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_7')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_7'); fhdInf=fhdInf+1; }
-                0297=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_8')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_8'); fhdInf=fhdInf+1; }
-                0298=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_9')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_9'); fhdInf=fhdInf+1; }
-                0299=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_10')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_10'); fhdInf=fhdInf+1; }
-                0300=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_11')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_11'); fhdInf=fhdInf+1; }
-                0301=if(ShipFindCustomShipInfoByType(fhdP,'FHDME_Slot0825_12')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDME_Slot0825_12'); fhdInf=fhdInf+1; }
-                0302=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Droid084')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDOR_Droid084'); fhdInf=fhdInf+1; }
-                0303=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Manager083')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDOR_Manager083'); fhdInf=fhdInf+1; }
-                0304=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Manager086')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDOR_Manager086'); fhdInf=fhdInf+1; }
-                0305=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Weapon083_1')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDOR_Weapon083_1'); fhdInf=fhdInf+1; }
-                0306=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Weapon083_2')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDOR_Weapon083_2'); fhdInf=fhdInf+1; }
-                0307=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Weapon083_3')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDOR_Weapon083_3'); fhdInf=fhdInf+1; }
-                0308=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Weapon083_4')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDOR_Weapon083_4'); fhdInf=fhdInf+1; }
-                0309=if(ShipFindCustomShipInfoByType(fhdP,'FHDOR_Weapon083_5')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDOR_Weapon083_5'); fhdInf=fhdInf+1; }
-                0310=if(ShipFindCustomShipInfoByType(fhdP,'FHDUS_Generator085')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDUS_Generator085'); fhdInf=fhdInf+1; }
-                0311=if(ShipFindCustomShipInfoByType(fhdP,'FHDUS_Manager085')>=0) { ShipDeleteCustomShipInfo(fhdP,'FHDUS_Manager085'); fhdInf=fhdInf+1; }
-                0312=ShipCalcParam(fhdP);
-                0313=fhdDone='FHD_Artifacts cleaned (items removed: '+fhdCnt+', infos: '+fhdInf+'). Save the game, exit to menu, and disable the mod.';
-                0314=InterfaceText('CfgSettings','FHD_SU_Status',fhdDone);
-                0315=MessageBox(fhdDone);
             }
         }
     }

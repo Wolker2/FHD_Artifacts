@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-FHD_Artifacts v0.8.25.4 — Hydrogen Build & Strict Verification Script.
-Adds native race-dependent durability & wear across all 20 artifacts.
+FHD_Artifacts v0.9 — Hydrogen Build & Strict Verification Script.
+20 unique artifacts (16 wearable with race+Tech durability & wear, 4 NoWear=1 exempt),
+cross-mod <TextData3> synergy slot, canonical bilingual CP1251+CRLF ModuleInfo.txt,
+and GitHub-ready SOURCE archive (without discontinued FHD_SafeUninstall).
 """
-import os, sys, re, shutil, zipfile, hashlib
+import os, sys, re, shutil, zipfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_fhd_artifacts as bfa
 import durability_patch as dp
-import safe_uninstall_patch as sup
+import bugfixes_v09
 
 VERSION = "0.9"
 
@@ -24,7 +26,7 @@ MODULE_INFO_08251 = (
     "SmallDescription=<color=0,132,15>Артефакты (FHDNative)</color>\r\n"
     f"SmallDescription=<color=255,215,0>ver.{VERSION}</color>\r\n"
     "SmallDescription=Добавляет в игру 20 уникальных артефактов.\r\n"
-    "FullDescription=Добавляет в игру 20 артефактов разного типа: 1-Осколок вечности, 2-Всесканер, 3-Ракетный отражатель, 4-Электромагнитный паразит, 5-Умный магнит, 6-Микромодульный экстрактор, 7-Торговый оракул, 8-Пиратский контрактор, 9-Гиперпространственный тайник, 10-Дипломатическая маска, 11-Броневой преобразователь, 12-Пространственный хищник, 13-Гравитационный колосс, 14-Тёмный контракт, 15-Камикадзе, 16-Ультращит, 17-Реактор перегрузки, 18-Создатель, 19-Вычислитель, 20-Артефакторий. Этот мод можно безопасно отключить в настройках игры в разделе «FHD ОТКЛЮЧИТЬ», следуя инструкции в разделе.\r\n"
+    "FullDescription=Добавляет в игру 20 артефактов разного типа: 1-Осколок вечности, 2-Всесканер, 3-Ракетный отражатель, 4-Электромагнитный паразит, 5-Умный магнит, 6-Микромодульный экстрактор, 7-Торговый оракул, 8-Пиратский контрактор, 9-Гиперпространственный тайник, 10-Дипломатическая маска, 11-Броневой преобразователь, 12-Пространственный хищник, 13-Гравитационный колосс, 14-Тёмный контракт, 15-Камикадзе, 16-Ультращит, 17-Реактор перегрузки, 18-Создатель, 19-Вычислитель, 20-Артефакторий.\r\n"
     "FullDescription=<color=0,132,15>Установка:</color> Mods\\FHD_MODS\\FHD_Artifacts\r\n"
     "SmallDescription=------------------------------------  <color=0,200,255>ENG</color>  ----------------------------------------\r\n"
     "FullDescription=------------------------------------  <color=0,200,255>ENG</color>  ----------------------------------------\r\n"
@@ -32,10 +34,9 @@ MODULE_INFO_08251 = (
     "SmallDescription=<color=0,132,15>Artifacts (FHDNative)</color>\r\n"
     f"SmallDescription=<color=255,215,0>ver.{VERSION}</color>\r\n"
     "SmallDescription=Adds 20 unique artifacts to the game.\r\n"
-    "FullDescription=Adds 20 different types of artifacts to the game: 1 - Shard of Eternity, 2 - Omni-Scanner, 3 - Missile Deflector, 4 - Electromagnetic Parasite, 5 - Smart Magnet, 6 - Micromodule Extractor, 7 - Trade Oracle, 8 - Pirate Contractor, 9 - Hyperspace Cache, 10 - Diplomatic Mask, 11 - Armor Converter, 12 - Spatial Predator, 13 - Gravitational Colossus, 14 - Dark Contract, 15 - Kamikaze, 16 - Ultrashield, 17 - Overload Reactor, 18 - Creator, 19 - Computer, 20 - Artefactorium. This mod can be safely uninstalled in the game Settings under the \"FHD Uninstall\" section by following the instructions there.\r\n"
+    "FullDescription=Adds 20 different types of artifacts to the game: 1 - Shard of Eternity, 2 - Omni-Scanner, 3 - Missile Deflector, 4 - Electromagnetic Parasite, 5 - Smart Magnet, 6 - Micromodule Extractor, 7 - Trade Oracle, 8 - Pirate Contractor, 9 - Hyperspace Cache, 10 - Diplomatic Mask, 11 - Armor Converter, 12 - Spatial Predator, 13 - Gravitational Colossus, 14 - Dark Contract, 15 - Kamikaze, 16 - Ultrashield, 17 - Overload Reactor, 18 - Creator, 19 - Computer, 20 - Artefactorium.\r\n"
     "FullDescription=<color=0,132,15>Installation:</color> Mods\\FHD_MODS\\FHD_Artifacts\r\n"
 )
-
 
 
 def append_textdata3_slot(root, label: str):
@@ -94,8 +95,8 @@ def main():
         if os.path.exists(d):
             shutil.rmtree(d)
 
-    # 1. Build Main.txt with !ItemIsBroken guards
-    main_txt = sup.inject_ml_cfgsettings(dp.apply_main_durability_guards(bfa.build_main_txt()))
+    # 1. Build Main.txt with !ItemIsBroken guards (no FHD_SafeUninstall)
+    main_txt = dp.apply_main_durability_guards(bfa.build_main_txt())
     bfa.validate_rscript_text(main_txt, "Main.txt")
 
     # 2. Build Rus & Eng Lang trees and apply race-dependent durability system
@@ -107,14 +108,21 @@ def main():
 
     dp.apply_lang_durability_system(rus_root, bfa.BPNode, lang="rus")
     dp.apply_lang_durability_system(eng_root, bfa.BPNode, lang="eng")
+    bugfixes_v09.apply_bugfixes(rus_root, bfa.BPNode)
+    bugfixes_v09.apply_bugfixes(eng_root, bfa.BPNode)
     append_textdata3_slot(rus_root, "Rus/Lang.dat")
     append_textdata3_slot(eng_root, "Eng/Lang.dat")
 
     audit_all_20(rus_root, "Rus/Lang.dat")
     audit_all_20(eng_root, "Eng/Lang.dat")
 
-    rus_txt = dp.serialize_blockpar_text(rus_root) + "\n" + sup.build_lang_safe_uninstall_block("rus")
-    eng_txt = dp.serialize_blockpar_text(eng_root) + "\n" + sup.build_lang_safe_uninstall_block("eng")
+    rus_txt = dp.serialize_blockpar_text(rus_root)
+    eng_txt = dp.serialize_blockpar_text(eng_root)
+
+    # Assert zero FHD_SafeUninstall leftovers
+    for label, txt in (("Main.txt", main_txt), ("Rus/Lang.txt", rus_txt), ("Eng/Lang.txt", eng_txt), ("ModuleInfo.txt", MODULE_INFO_08251)):
+        for forbidden in ("FHD_SafeUninstall", "FHD_SU_", "FHD_Uninstall", "FHD ОТКЛЮЧИТЬ", "FHD Uninstall"):
+            assert forbidden not in txt, f"{label}: forbidden leftover '{forbidden}' found!"
 
     bfa.validate_rscript_text(rus_txt, "Rus/Lang.txt")
     bfa.validate_rscript_text(eng_txt, "Eng/Lang.txt")
@@ -131,7 +139,7 @@ def main():
     print(f"[DAT OK] Rus/Lang.dat: {len(rus_dat)} B (raw {bfa.verify_dat_roundtrip(rus_dat)} B)")
     print(f"[DAT OK] Eng/Lang.dat: {len(eng_dat)} B (raw {bfa.verify_dat_roundtrip(eng_dat)} B)")
 
-    # 4. Copy baseline ready-to-install tree (including FHDNative v1.3.0 in root)
+    # 4. Copy baseline ready-to-install tree (including FHDNative in root)
     shutil.copytree(bfa.ORIG_MOD_ROOT, stage_dir)
     mod_dir = os.path.join(stage_dir, "Mods", "FHD_MODS", "FHD_Artifacts")
     Path(mod_dir, "CFG", "Main.dat").write_bytes(main_dat)
@@ -143,10 +151,10 @@ def main():
     # Update documentation
     doc = bfa.build_artifacts_doc().replace("0.8.25.0", VERSION)
     doc += (
-        "\r\n\r\n=== Прочность и износ по расе предмета (v0.8.25.4) ===\r\n"
+        "\r\n\r\n=== Прочность и износ по расе предмета и навыку Техники (v0.9) ===\r\n"
         "16 из 20 артефактов переведены на стандартную игровую механику прочности (NoWear снят; без износа оставлены Тёмный контракт, Дипломатическая маска, Пиратский контрактор и Осколок вечности):\r\n"
-        "- Отображается шкала прочности 0..100%, работает боевой износ и ремонт на НБ/ПБ.\r\n"
-        "- Скорость износа зависит от расы предмета (ItemOwner):\r\n"
+        "- Отображается шкала прочности 0..100%, работает нативный боевой износ, мягкий триггерный износ -1 и ремонт на НБ/ПБ.\r\n"
+        "- Скорость износа зависит от расы предмета (ItemOwner) и навыка Техники (÷ (1.0 + 0.2 × ShipSkill(ship, 2)), мин. 2%):\r\n"
         "  Малоки (0) > Пеленги (1) > Люди/Доминаторы (2,5) > Фэяне (3) > Гаальцы/Без расы (4,6).\r\n"
         "- При поломке (0%) эффекты и бонусы артефакта автоматически отключаются до ремонта.\r\n"
     )
@@ -164,11 +172,12 @@ def main():
                 rel = os.path.relpath(full, stage_dir).replace("\\", "/")
                 zf.write(full, rel)
 
-    # 6. Package GitHub-ready SOURCE ZIP
+    # 6. Package GitHub-ready SOURCE ZIP (readable sources + README + .gitignore + CI workflow, 0 binaries)
     os.makedirs(os.path.join(src_stage_dir, "cfg", "rus"), exist_ok=True)
     os.makedirs(os.path.join(src_stage_dir, "cfg", "eng"), exist_ok=True)
     os.makedirs(os.path.join(src_stage_dir, "scripts"), exist_ok=True)
     os.makedirs(os.path.join(src_stage_dir, "docs"), exist_ok=True)
+    os.makedirs(os.path.join(src_stage_dir, ".github", "workflows"), exist_ok=True)
 
     Path(src_stage_dir, "cfg", "Main.txt").write_text(main_txt, encoding="utf-8")
     Path(src_stage_dir, "cfg", "rus", "Lang.txt").write_text(rus_txt, encoding="utf-8")
@@ -180,16 +189,45 @@ def main():
     Path(src_stage_dir, "docs", f"FHD_Artifacts_{VERSION}_Документация.txt").write_text(doc, encoding="utf-8")
     shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_fhd_artifacts.py"), os.path.join(src_stage_dir, "scripts", "build_fhd_artifacts.py"))
     shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "durability_patch.py"), os.path.join(src_stage_dir, "scripts", "durability_patch.py"))
-    shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "safe_uninstall_patch.py"), os.path.join(src_stage_dir, "scripts", "safe_uninstall_patch.py"))
+    shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bugfixes_v09.py"), os.path.join(src_stage_dir, "scripts", "bugfixes_v09.py"))
     shutil.copy2(os.path.abspath(__file__), os.path.join(src_stage_dir, "scripts", "build_v08251.py"))
+
+    Path(src_stage_dir, ".gitignore").write_text(
+        "__pycache__/\n*.pyc\n*.dat\n*.dll\n*.exe\n*.zip\ndist/\nbuild/\n",
+        encoding="utf-8",
+    )
+    Path(src_stage_dir, ".github", "workflows", "build.yml").write_text(
+        "name: Validate FHD_Artifacts Sources\n\n"
+        "on:\n"
+        "  push:\n"
+        "  pull_request:\n\n"
+        "jobs:\n"
+        "  validate:\n"
+        "    runs-on: ubuntu-latest\n"
+        "    steps:\n"
+        "      - uses: actions/checkout@v4\n"
+        "      - uses: actions/setup-python@v5\n"
+        "        with:\n"
+        "          python-version: '3.11'\n"
+        "      - name: Syntax check build scripts\n"
+        "        run: python3 -m py_compile scripts/*.py\n"
+        "      - name: Verify ModuleInfo.txt CRLF & CP1251\n"
+        "        run: |\n"
+        "          python3 -c \"raw=open('ModuleInfo.txt','rb').read(); raw.decode('cp1251'); assert b'\\r\\n' in raw and b'\\n' not in raw.replace(b'\\r\\n', b'')\"\n",
+        encoding="utf-8",
+    )
     Path(src_stage_dir, "README.md").write_text(
         f"# FHD_Artifacts v{VERSION} (Space Rangers HD: A War Apart)\n\n"
         "Readable BlockPar sources (`cfg/`), documentation (`docs/`), and build/verification scripts (`scripts/`).\n\n"
-        "## Changes in v0.8.25.4\n"
-        "- Removed `NoWear=1` on all 20 artifacts (native `ItemType=8` durability bar, battle wear, SB/PB repair).\n"
-        "- Added race-dependent usage wear (`ItemOwner`: Maloc > Peleng > People/Kling > Fei > Gaal/None).\n"
-        "- Added `ItemIsBroken` guards across all 20 artifacts, `FHDAF_Manager0813`, and `Main.dat` hooks.\n"
-        "- Added localized `Broken`, `BrokenInBattle`, and `BrokenInUse` strings (Rus + Eng).\n",
+        "## Highlights (v0.9)\n"
+        "- 20 unique artifacts (Rus + Eng), including Artefactorium (20).\n"
+        "- Native `ItemType=8` durability + race & Tech-scaled work-trigger wear (`-1`) across all 16 wearable artifacts (4 exempt with `NoWear=1`: Dark Contract, Diplomatic Mask, Pirate Contractor, Shard of Eternity).\n"
+        "- `ItemIsBroken` guards across all wearable artifacts, `FHDAF_Manager0813`, and `Main.dat` hooks.\n"
+        "- Cross-mod `<TextData3>` synergy slot appended to all 20 artifact descriptions (`CustomArtTextData(..., 3)` untouched).\n\n"
+        "## Build\n"
+        "```bash\n"
+        "python3 scripts/build_v08251.py\n"
+        "```\n",
         encoding="utf-8",
     )
 
@@ -201,8 +239,8 @@ def main():
                 rel = os.path.relpath(full, src_stage_dir).replace("\\", "/")
                 zf.write(full, rel)
 
-    print(f"\n[DONE] {os.path.basename(mod_zip)}: {os.path.getsize(mod_zip):,} B | SHA-256: {bfa.sha256_file(mod_zip)[:16]}...")
-    print(f"[DONE] {os.path.basename(src_zip)}: {os.path.getsize(src_zip):,} B | SHA-256: {bfa.sha256_file(src_zip)[:16]}...")
+    print(f"\n[DONE] {os.path.basename(mod_zip)}: {os.path.getsize(mod_zip):,} B | SHA-256: {bfa.sha256_file(mod_zip)}")
+    print(f"[DONE] {os.path.basename(src_zip)}: {os.path.getsize(src_zip):,} B | SHA-256: {bfa.sha256_file(src_zip)}")
 
 
 if __name__ == "__main__":

@@ -404,6 +404,8 @@ def apply_lang_durability_system(root, BPNode, lang: str = "rus"):
                 if ln.startswith("int installed=ItemIsInUse(art);"):
                     out.extend(step_wear_lines(name, "art", "player"))
                     out.append(ln)
+                elif ln.startswith("int ending=0;"):
+                    out.append(ln)
                     out.append("if(ItemIsBroken(art)) { installed=0; ending=1; }")
                 else:
                     out.append(ln)
@@ -414,7 +416,9 @@ def apply_lang_durability_system(root, BPNode, lang: str = "rus"):
             out = []
             for ln in lines:
                 if ln.startswith("int enabled=ItemIsInUse(artifact);"):
-                    out.extend(event_wear_lines(name, "t_OnTakingDamage", "artifact", "ranger"))
+                    ev_lns = event_wear_lines(name, "t_OnTakingDamage", "artifact", "ranger")
+                    ev_lns[-2] = "if(!ItemIsBroken(artifact)) exit;"
+                    out.extend(ev_lns)
                     out.append(ln)
                     out.append("if(ItemIsBroken(artifact)) enabled=0;")
                 else:
@@ -507,7 +511,7 @@ def apply_lang_durability_system(root, BPNode, lang: str = "rus"):
             _ensure_event_type(BPNode, art, "t_OnWeaponShot")
             out = []
             for ln in lines:
-                if ln.startswith("if(!ItemIsInUse(artifact)) {"):
+                if ln.startswith("if(ScriptItemActionType(t_OnShowingItemInfo)) {"):
                     out.extend(event_wear_lines(name, "t_OnWeaponShot", "artifact", "ranger"))
                     out.append(ln)
                 elif ln.startswith("if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) ending=1;"):
@@ -533,7 +537,7 @@ def apply_lang_durability_system(root, BPNode, lang: str = "rus"):
             _ensure_event_type(BPNode, art, "t_OnWeaponShot")
             out = []
             for ln in lines:
-                if ln.startswith("if(!ItemIsInUse(artifact)) {"):
+                if ln.startswith("if(ScriptItemActionType(t_OnShowingItemInfo)) {"):
                     out.extend(event_wear_lines(name, "t_OnWeaponShot", "artifact", "ranger"))
                     out.append(ln)
                 elif ln.startswith("if(ScriptItemActionType(t_OnItemDeEquip) || ScriptItemActionType(t_OnItemDestroy)) ending=1;"):
@@ -604,7 +608,9 @@ def apply_lang_durability_system(root, BPNode, lang: str = "rus"):
             for ln in lines:
                 out.append(ln)
                 if ln.startswith("if(!artifact || !ranger) exit;"):
-                    out.extend(event_wear_lines(name, "t_OnTakingDamage", "artifact", "ranger"))
+                    ev_lns = event_wear_lines(name, "t_OnTakingDamage", "artifact", "ranger")
+                    ev_lns[-2] = "if(ItemIsBroken(artifact)) CreateActCodeEvent(t_OnNonStandartEqChange,'FHDUS_Manager085',ranger,artifact,0,-850); exit;"
+                    out.extend(ev_lns)
                     out.append("if(ItemIsBroken(artifact)) { CreateActCodeEvent(t_OnNonStandartEqChange,'FHDUS_Manager085',ranger,artifact,0,-850); exit; }")
             _renumber_code_block(BPNode, act_blk, out)
 
